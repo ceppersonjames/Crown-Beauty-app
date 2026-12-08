@@ -58,27 +58,24 @@ const PAYMENT_CONFIG = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('customer'); // 'customer' | 'driver'
+  const [activeTab, setActiveTab] = useState('customer');
   const [showOwnerControls, setShowOwnerControls] = useState(false);
 
-  // Unit Economics & Platform Controls
   const [markupPct, setMarkupPct] = useState(25);
   const [deliveryFee, setDeliveryFee] = useState(6.99);
   const [serviceFee, setServiceFee] = useState(3.99);
   const [driverBasePay, setDriverBasePay] = useState(5.0);
   const [driverShopBonus, setDriverShopBonus] = useState(3.0);
 
-  // Storefront & Checkout State
   const [selectedStore, setSelectedStore] = useState('DNA Beauty Supply (87th St)');
   const [selectedColors, setSelectedColors] = useState({});
   const [cart, setCart] = useState([]);
-  const [paymentMethod, setPaymentMethod] = useState('cashapp'); // 'cashapp' | 'zelle' | 'cod'
+  const [paymentMethod, setPaymentMethod] = useState('cashapp');
   const [tipPreset, setTipPreset] = useState(5);
   const [customTip, setCustomTip] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
-  // Driver State
   const [pickedItems, setPickedItems] = useState({});
   const [driverStep, setDriverStep] = useState('shopping');
 
@@ -164,7 +161,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 p-4 md:p-6 font-sans">
       <div className="max-w-6xl mx-auto space-y-6">
-        {/* Top Brand Header */}
         <header className="flex flex-col md:flex-row md:items-center justify-between bg-white p-6 rounded-2xl border border-stone-200 shadow-sm gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -212,7 +208,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Collapsible Owner Pricing & Margin Panel */}
         {showOwnerControls && (
           <section className="bg-stone-900 text-white p-5 rounded-2xl grid grid-cols-2 md:grid-cols-5 gap-4 text-xs shadow-md">
             <div>
@@ -279,3 +274,7 @@ export default function App() {
                 min="1.50"
                 max="6.00"
                 step="0.50"
+                value={driverShopBonus}
+                onChange={(e) => setDriverShopBonus(Number(e.target.value))}
+                className="w-full accent-rose-500"
+              />
