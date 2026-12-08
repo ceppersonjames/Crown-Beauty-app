@@ -165,3 +165,48 @@ export default function App() {
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-xs">
                 <button onClick={() => setPayMethod('cashapp')} className={`p-2 rounded-xl border font-bold ${payMethod === 'cashapp' ? 'bg-emerald-50 border-emerald-600' : ''}`}>Cash App<span className="block text-[10px]">{PAYMENT_CONFIG.cashAppHandle}</span></button>
+                                <button onClick={() => setPayMethod('zelle')} className={`p-2 rounded-xl border font-bold ${payMethod === 'zelle' ? 'bg-purple-50 border-purple-600' : ''}`}>Zelle<span className="block text-[10px]">{PAYMENT_CONFIG.zellePhone}</span></button>
+                <button onClick={() => setPayMethod('cod')} className={`p-2 rounded-xl border font-bold ${payMethod === 'cod' ? 'bg-amber-50 border-amber-600' : ''}`}>Cash<span className="block text-[10px]">On Delivery</span></button>
+              </div>
+              <div className="bg-stone-50 p-3 rounded-xl text-xs space-y-1 border">
+                <div className="flex justify-between"><span>Subtotal:</span><span>${totals.sub.toFixed(2)}</span></div>
+                <div className="flex justify-between"><span>Delivery + Service:</span><span>${cart.length ? (delivFee + svcFee).toFixed(2) : '0.00'}</span></div>
+                {totals.smallFee > 0 && <div className="flex justify-between text-amber-700"><span>Small-Order Fee (&lt;$25):</span><span>${totals.smallFee.toFixed(2)}</span></div>}
+                <div className="flex justify-between text-emerald-700"><span>Driver Tip:</span><span>${cart.length ? tip.toFixed(2) : '0.00'}</span></div>
+                <div className="flex justify-between font-extrabold text-sm border-t pt-1"><span>Total Due:</span><span>${totals.total.toFixed(2)}</span></div>
+                {showRates && cart.length > 0 && <div className="flex justify-between text-emerald-700 font-bold border-t pt-1"><span>Owner Net Margin:</span><span>${totals.profit.toFixed(2)}</span></div>}
+              </div>
+              <button onClick={placeOrder} disabled={!cart.length} className="w-full bg-stone-900 disabled:bg-stone-300 text-white font-bold py-3 rounded-xl text-xs">Place Order</button>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white p-5 rounded-2xl border max-w-xl mx-auto space-y-4">
+            {!order ? <p className="text-center text-stone-500 py-8 text-sm">Place an order on the Storefront tab first.</p> : (
+              <>
+                <div className="flex justify-between border-b pb-3">
+                  <div><p className="text-xs font-bold text-rose-700">#{order.id} • {order.address}</p><h2 className="font-extrabold">{order.store}</h2></div>
+                  <p className="font-extrabold text-emerald-700">Driver Pay: ${order.driverPay.toFixed(2)}</p>
+                </div>
+                <p className="text-xs p-3 rounded-xl bg-amber-50 border border-amber-200 font-semibold">
+                  {order.payMethod === 'cod' ? `COLLECT $${order.total.toFixed(2)} CASH AT DROP-OFF` : `Prepaid (${order.payMethod.toUpperCase()}) • Virtual Card Limit: $${order.cardLoad.toFixed(2)}`}
+                </p>
+                {order.items.map((item, idx) => (
+                  <label key={idx} className="flex items-center gap-3 p-3 rounded-xl border text-xs">
+                    <input type="checkbox" checked={!!picked[idx]} onChange={() => setPicked({ ...picked, [idx]: !picked[idx] })} />
+                    <span><strong>{item.qty}x {item.name}</strong> — Shade: {item.color}</span>
+                  </label>
+                ))}
+                <div className="flex gap-2">
+                  <button onClick={() => setStep('checkout')} className="flex-1 bg-stone-900 text-white py-2 rounded-xl text-xs font-bold">2. Receipt Logged</button>
+                  <button onClick={() => setStep('delivered')} className="flex-1 bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold">3. Delivered</button>
+                </div>
+                {step !== 'shopping' && <p className="text-xs text-emerald-800 font-bold">Status updated: {step.toUpperCase()}</p>}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
