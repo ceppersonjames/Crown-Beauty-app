@@ -80,13 +80,10 @@
   </div>
 
   <script>
-    // 18% Instacart-style marketplace markup function
     const MARKUP_RATE = 1.18;
     function getCustomerPrice(storePrice) {
       return (Math.ceil(storePrice * MARKUP_RATE) - 0.01).toFixed(2);
     }
-
-    // Core Starter Catalog (Expandable to 300+ items via products.json)
     const baseProducts = [
       { id: 1, name: "X-Pression Pre-Stretched Braiding Hair 52\"", category: "Braiding Hair", storePrice: 6.99, desc: "Flame-retardant synthetic fiber, tangle-free, hot water settable.", img: "https://unsplash.com" },
       { id: 2, name: "Ebin 24 Hour Edge Tamer Extra Mega Hold", category: "Edge Control & Gels", storePrice: 7.99, desc: "Extreme firm hold without flaking or white residue.", img: "https://unsplash.com" },
@@ -98,7 +95,6 @@
       { id: 8, name: "Got2b Glued Blasting Freeze Spray 12oz", category: "Wigs & Bundles", storePrice: 8.49, desc: "Wind-tunnel tested spiking and lace wig melt holding spray.", img: "https://unsplash.com" }
     ];
 
-    // Auto-generates 300 distinct store SKUs across sizes, colors, and pack counts
     const products = [];
     const shades = ["1B Off Black", "1 Jet Black", "2 Dark Brown", "4 Medium Brown", "27 Honey Blonde", "30 Auburn", "Burgundy 99J"];
     let skuCounter = 1;
@@ -150,7 +146,6 @@
       cart.push(item);
       updateCartUI();
     }
-
     function updateCartUI() {
       document.getElementById("cart-count").innerText = cart.length;
       const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
@@ -176,9 +171,10 @@
       if (cart.length === 0) return alert("Your bag is empty!");
       const total = document.getElementById("total").innerText;
       const videoOpt = document.getElementById("video-verify").checked ? "Enabled" : "Disabled";
-        const total = document.getElementById("total").innerText;
-        const videoOpt = document.getElementById("video-verify").checked ? "Enabled" : "Disabled";
-      }
-    </script>
-  </body>
+      alert("Order Created!\nTotal: " + total + "\nLive Replacement Video: " + videoOpt + "\n\nNext step: Redirecting to Cash App / Stripe checkout.");
+    }
+
+    renderProducts();
+  </script>
+</body>
 </html>
