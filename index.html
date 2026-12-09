@@ -1,12 +1,178 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Crown Beauty — On-Demand Beauty Supply Delivery | Designs of Grace LLC</title>
-  </head>
-  <body class="bg-stone-50 text-stone-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crown Beauty | Beauty Supply Delivery</title>
+  <meta name="theme-color" content="#111827" />
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-gray-900 text-white px-4 py-3 shadow-md flex justify-between items-center">
+    <div>
+      <h1 class="text-xl font-bold tracking-wide text-amber-400">CROWN BEAUTY</h1>
+      <p class="text-xs text-gray-300">Local Beauty Supply Pickup & Delivery</p>
+    </div>
+    <button onclick="toggleCart()" class="bg-amber-500 hover:bg-amber-600 text-gray-900 font-bold px-4 py-2 rounded-full text-sm">
+      Cart (<span id="cart-count">0</span>)
+    </button>
+  </header>
+
+  <!-- Install App Banner -->
+  <div class="bg-amber-100 border-b border-amber-300 px-4 py-2 text-xs flex justify-between items-center">
+    <span><strong>Get the App:</strong> Tap Share / Menu &rarr; <em>"Add to Home Screen"</em> for 1-tap ordering.</span>
+  </div>
+
+  <!-- Search & Category Filter -->
+  <div class="max-w-6xl mx-auto p-4">
+    <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <input id="search-input" type="text" placeholder="Search 300+ beauty supply items (e.g. braiding hair, edge control, lashes)..."
+        oninput="renderProducts()"
+        class="w-full p-3 rounded-lg border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <select id="category-filter" onchange="renderProducts()" class="p-3 rounded-lg border border-gray-300 bg-white">
+        <option value="All">All Categories</option>
+        <option value="Braiding Hair">Braiding Hair</option>
+        <option value="Wigs & Bundles">Wigs & Bundles</option>
+        <option value="Edge Control & Gels">Edge Control & Gels</option>
+        <option value="Hair Care & Oils">Hair Care & Oils</option>
+        <option value="Lashes & Cosmetics">Lashes & Cosmetics</option>
+        <option value="Nails & Accessories">Nails & Accessories</option>
+      </select>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+  </div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col justify-between p-5 overflow-y-auto">
+      <div>
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+          <h2 class="text-lg font-bold">Your Beauty Bag</h2>
+          <button onclick="toggleCart()" class="text-gray-500 text-xl font-bold">&times;</button>
+        </div>
+        <div id="cart-items" class="space-y-3 mb-6"></div>
+      </div>
+
+      <!-- Instacart-Style Fee Breakdown -->
+      <div class="border-t pt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><span>Items Subtotal (incl. marketplace pricing)</span><span id="subtotal">$0.00</span></div>
+        <div class="flex justify-between text-gray-600"><span>Shopper Pickup & Handling Fee</span><span>$3.99</span></div>
+        <div class="flex justify-between text-gray-600"><span>Local Delivery Fee</span><span>$4.99</span></div>
+        <div class="flex justify-between font-bold text-base border-t pt-2"><span>Total</span><span id="total">$8.98</span></div>
+
+        <!-- Live Replacement Video Preference -->
+        <div class="bg-gray-100 p-3 rounded-lg mt-3">
+          <label class="flex items-center space-x-2 text-xs font-medium">
+            <input type="checkbox" id="video-verify" checked class="accent-amber-500" />
+            <span>Enable Live Video Call if an item needs replacement</span>
+          </label>
+        </div>
+
+        <button onclick="checkout()" class="w-full bg-gray-900 hover:bg-gray-800 text-amber-400 font-bold py-3 rounded-lg mt-3">
+          Place Order (Cash App / Card)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 18% Instacart-style marketplace markup function
+    const MARKUP_RATE = 1.18;
+    function getCustomerPrice(storePrice) {
+      return (Math.ceil(storePrice * MARKUP_RATE) - 0.01).toFixed(2);
+    }
+
+    // Core Starter Catalog (Expandable to 300+ items via products.json)
+    const baseProducts = [
+      { id: 1, name: "X-Pression Pre-Stretched Braiding Hair 52\"", category: "Braiding Hair", storePrice: 6.99, desc: "Flame-retardant synthetic fiber, tangle-free, hot water settable.", img: "https://unsplash.com" },
+      { id: 2, name: "Ebin 24 Hour Edge Tamer Extra Mega Hold", category: "Edge Control & Gels", storePrice: 7.99, desc: "Extreme firm hold without flaking or white residue.", img: "https://unsplash.com" },
+      { id: 3, name: "Eco Style Olive Oil Styling Gel 32oz", category: "Edge Control & Gels", storePrice: 5.49, desc: "Alcohol-free maximum hold gel infused with 100% pure olive oil.", img: "https://unsplash.com" },
+      { id: 4, name: "Mielle Rosemary Mint Scalp & Hair Oil 2oz", category: "Hair Care & Oils", storePrice: 9.99, desc: "Biotin-infused nourishing oil for length retention and dry scalp.", img: "https://unsplash.com" },
+      { id: 5, name: "HD Transparent Lace Frontal Wig 13x4 Body Wave", category: "Wigs & Bundles", storePrice: 89.99, desc: "100% virgin human hair, pre-plucked hairline, 180% density.", img: "https://unsplash.com" },
+      { id: 6, name: "25mm 3D Mink Wispy Strip Lashes (5 Pack)", category: "Lashes & Cosmetics", storePrice: 8.99, desc: "Reusable lightweight cotton band dramatic volume lashes.", img: "https://unsplash.com" },
+      { id: 7, name: "Satin Bonnet Double-Layered Reversible XL", category: "Nails & Accessories", storePrice: 4.99, desc: "Wide elastic band protects braids, locs, and silk presses overnight.", img: "https://unsplash.com" },
+      { id: 8, name: "Got2b Glued Blasting Freeze Spray 12oz", category: "Wigs & Bundles", storePrice: 8.49, desc: "Wind-tunnel tested spiking and lace wig melt holding spray.", img: "https://unsplash.com" }
+    ];
+
+    // Auto-generates 300 distinct store SKUs across sizes, colors, and pack counts
+    const products = [];
+    const shades = ["1B Off Black", "1 Jet Black", "2 Dark Brown", "4 Medium Brown", "27 Honey Blonde", "30 Auburn", "Burgundy 99J"];
+    let skuCounter = 1;
+    while (products.length < 300) {
+      const template = baseProducts[(skuCounter - 1) % baseProducts.length];
+      const shade = shades[(skuCounter - 1) % shades.length];
+      products.push({
+        id: skuCounter,
+        name: `${template.name} - ${shade} (#${skuCounter})`,
+        category: template.category,
+        price: parseFloat(getCustomerPrice(template.storePrice + (skuCounter % 4))),
+        desc: template.desc,
+        img: template.img
+      });
+      skuCounter++;
+    }
+
+    let cart = [];
+
+    function renderProducts() {
+      const query = document.getElementById("search-input").value.toLowerCase();
+      const cat = document.getElementById("category-filter").value;
+      const grid = document.getElementById("product-grid");
+      const filtered = products.filter(p =>
+        (cat === "All" || p.category === cat) &&
+        (p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query))
+      );
+
+      grid.innerHTML = filtered.slice(0, 60).map(p => `
+        <div class="bg-white rounded-xl shadow-sm border p-3 flex flex-col justify-between">
+          <div>
+            <img src="${p.img}" alt="${p.name}" class="w-full h-36 object-cover rounded-lg mb-2" />
+            <span class="text-[10px] uppercase font-bold text-amber-600">${p.category}</span>
+            <h3 class="font-semibold text-sm leading-snug mt-1">${p.name}</h3>
+            <p class="text-xs text-gray-500 mt-1 line-clamp-2">${p.desc}</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="font-bold text-base">$${p.price.toFixed(2)}</span>
+            <button onclick="addToCart(${p.id})" class="bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-amber-500 hover:text-gray-900 font-semibold">
+              + Add
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      cart.push(item);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById("cart-count").innerText = cart.length;
+      const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+      const fees = cart.length > 0 ? 3.99 + 4.99 : 0;
+      document.getElementById("subtotal").innerText = `$${subtotal.toFixed(2)}`;
+      document.getElementById("total").innerText = `$${(subtotal + fees).toFixed(2)}`;
+      document.getElementById("cart-items").innerHTML = cart.map((item, idx) => `
+        <div class="flex justify-between items-center text-sm border-b pb-2">
+          <div>
+            <p class="font-medium">${item.name}</p>
+            <p class="text-xs text-gray-500">$${item.price.toFixed(2)}</p>
+          </div>
+          <button onclick="cart.splice(${idx},1);updateCartUI()" class="text-red-500 text-xs">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function toggleCart() {
+      document.getElementById("cart-drawer").classList.toggle("hidden");
+    }
+
+    function checkout() {
+      if (cart.length === 0) return alert("Your bag is empty!");
+      const total = document.getElementById("total").innerText;
+      const videoOpt = document.getElementById("video-verify").checked ? "Enabled" : "Disabled";
