@@ -88,3 +88,5 @@ const RAW_INVENTORY = [
   { id: "cb-020", sku: "CB-HH-020", name: "Pink Lemon 100% Virgin Water Wave 20\"", brand: "Outre", category: "Human Hair Bundles", price: 67.99, description: "Full-cuticle virgin water wave human hair bundle engineered for tangle-free definition and long wear." },
 
   // 3. Lace Front Wigs (10)
+];
+
