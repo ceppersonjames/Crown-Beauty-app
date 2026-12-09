@@ -1,6 +1,9 @@
 // Crown Beauty Complete 180-Item Storefront Catalog
 // Includes custom SVG product photo cards (image) and full retail descriptions (description)
 
+export const STORE_CATALOG = [
+  { id: 1, name: ... }
+];
 const CATEGORY_THEMES = {
   "Braiding Hair": { bg: "#2B1810", accent: "#D4AF37", badge: "BRAIDS" },
   "Human Hair Bundles": { bg: "#1C1412", accent: "#E6C252", badge: "100% HUMAN" },
