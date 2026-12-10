@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import {
   PAYMENT_CONFIG,
   STORE_CATALOG,
-  CATEGORY_ART,
+  CATEGORY_LIST,
   getClosestStores,
   isBeautySupplyItem,
   getSearchHistory,
@@ -11,11 +11,11 @@ import {
   createCustomSourcedProduct,
 } from "./catalog";
 
-const CATEGORIES = ["All", ...Object.keys(CATEGORY_ART)];
+const CATEGORIES = ["All", ...CATEGORY_LIST];
 
 function CrownLogo() {
   return (
-    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">
+    <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
       <rect width="48" height="48" rx="14" fill="#EDE7FA" />
       <path d="M10 32L13 17L20 24L24 14L28 24L35 17L38 32H10Z" fill="#B76E79" stroke="#7C83FD" strokeWidth="2" strokeLinejoin="round" />
       <rect x="11" y="34" width="26" height="4" rx="2" fill="#7C83FD" />
@@ -23,79 +23,67 @@ function CrownLogo() {
   );
 }
 
-export default function App() {
-  const [page, setPage] = useState("store"); // "store" | "cart" | "shopper"
-  const [userCoords, setUserCoords] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCat, setSelectedCat] = useState("All");
-  const [customCat, setCustomCat] = useState(CATEGORIES[1]);
-  const [customNotes, setCustomNotes] = useState("");
-  const [history, setHistory] = useState(() => getSearchHistory());
-  const [customItems, setCustomItems] = useState(() => getCustomCatalogItems());
-  const [cart, setCart] = useState([]);
+function ProductPicture({ category, compact = false }) {
+  const h = compact ? 54 : 135;
+  const isRoseBg = category.includes("Braid") || category.includes("Glue") || category.includes("Color");
+  return (
+    <svg width="100%" height={h} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" style={{ display: "block", borderRadius: compact ? 8 : 0 }}>
+      <rect width="400" height="220" fill={isRoseBg ? "#F9ECEE" : "#EDE7FA"} />
+      {category === "Edge Control, Gels & Pomades" && (
+        <g>
+          <rect x="150" y="45" width="100" height="24" rx="6" fill="#B76E79" />
+          <rect x="145" y="69" width="110" height="78" rx="14" fill="#7C83FD" />
+          <circle cx="200" cy="108" r="22" fill="#FFFFFF" opacity="0.9" />
+        </g>
+      )}
+      {category === "Braiding & Crochet Hair" && (
+        <g>
+          <path d="M170 35 C155 80, 185 115, 170 160 M200 35 C185 80, 215 115, 200 160 M230 35 C215 80, 245 115, 230 160" stroke="#2D263B" strokeWidth="11" strokeLinecap="round" fill="none" />
+          <rect x="160" y="60" width="80" height="18" rx="5" fill="#B76E79" />
+        </g>
+      )}
+      {category === "Wigs & Human Hair" && (
+        <g>
+          <path d="M140 155 C140 60, 260 60, 260 155" stroke="#2D263B" strokeWidth="24" strokeLinecap="round" fill="none" />
+          <path d="M162 92 Q200 68 238 92" stroke="#B76E79" strokeWidth="5" strokeDasharray="6,4" fill="none" />
+        </g>
+      )}
+      {(category === "Hair Color, Gloss & Henna" || category === "Relaxers & Texturizers") && (
+        <g>
+          <rect x="155" y="40" width="90" height="114" rx="10" fill="#B76E79" />
+          <rect x="168" y="62" width="64" height="52" rx="6" fill="#FFFFFF" opacity="0.92" />
+          <circle cx="200" cy="88" r="14" fill="#7C83FD" />
+        </g>
+      )}
+      {(category === "Shampoos, Conditioners & Moisturizers" || category === "Hair Care & Oils") && (
+        <g>
+          <rect x="184" y="34" width="32" height="26" rx="6" fill="#B76E79" />
+          <rect x="168" y="60" width="64" height="94" rx="16" fill="#7C83FD" />
+          <path d="M200 84 C214 102, 214 122, 200 130 C186 122, 186 102, 200 84 Z" fill="#FFFFFF" />
+        </g>
+      )}
+      {category === "Wig Glue & Lace Care" && (
+        <g>
+          <polygon points="180,42 220,42 214,66 186,66" fill="#B76E79" />
+          <rect x="172" y="66" width="56" height="88" rx="10" fill="#5A62E0" />
+          <rect x="182" y="88" width="36" height="40" rx="5" fill="#FFFFFF" opacity="0.92" />
+        </g>
+      )}
+      {category === "Bonnets, Tools & Essentials" && (
+        <g>
+          <ellipse cx="200" cy="96" rx="60" ry="45" fill="#7C83FD" />
+          <rect x="142" y="124" width="116" height="18" rx="9" fill="#B76E79" />
+        </g>
+      )}
+      {!compact && (
+        <text x="200" y="196" fontFamily="sans-serif" fontSize="12" fontWeight="bold" fill="#2D263B" textAnchor="middle">
+          {category.toUpperCase()}
+        </text>
+      )}
+    </svg>
+  );
+}
 
-  // Address, Gift & Cosmetologist 12% Discount State
-  const [deliveryAddress, setDeliveryAddress] = useState("8700 S King Dr, Chicago, IL 60619");
-  const [isGift, setIsGift] = useState(false);
-  const [giftRecipient, setGiftRecipient] = useState("");
-  const [giftMessage, setGiftMessage] = useState("");
-  const [cosmetologistLicense, setCosmetologistLicense] = useState("");
-  const [isMonthlyMember, setIsMonthlyMember] = useState(false);
-
-  // Payment & Replacement State
-  const [posMethod, setPosMethod] = useState("cashapp");
-  const [paymentSenderInfo, setPaymentSenderInfo] = useState("");
-  const [replacementRule, setReplacementRule] = useState("live_video");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [orderPlaced, setOrderPlaced] = useState(false);
-
-  // Customer <-> Shopper Live Chat State
-  const [chatMessages, setChatMessages] = useState([
-    { sender: "shopper", text: "Hi! Your Crown Beauty shopper is ready. Let me know if you need specific shades or lace tints!" },
-  ]);
-  const [chatInput, setChatInput] = useState("");
-
-  const sendChatMessage = (senderRole) => {
-    if (!chatInput.trim()) return;
-    setChatMessages((prev) => [...prev, { sender: senderRole, text: chatInput.trim() }]);
-    setChatInput("");
-  };
-
-  const detectLocation = () => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-    });
-  };
-
-  const nearestStores = useMemo(() => getClosestStores(userCoords?.lat, userCoords?.lng, 3), [userCoords]);
-  const primaryHub = nearestStores[0];
-  const catalog = useMemo(() => [...customItems, ...STORE_CATALOG], [customItems]);
-
-  const filtered = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    return catalog.filter((item) => {
-      const catOk = selectedCat === "All" || item.category === selectedCat;
-      const qOk = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
-      return catOk && qOk;
-    });
-  }, [catalog, selectedCat, searchQuery]);
-
-  const addToCart = (product) => {
-    setCart((prev) => {
-      const found = prev.find((x) => x.id === product.id);
-      if (found) return prev.map((x) => (x.id === product.id ? { ...x, qty: x.qty + 1 } : x));
-      return [...prev, { ...product, qty: 1 }];
-    });
-  };
-
-  const updateQty = (id, delta) => {
-    setCart((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item)).filter((item) => item.qty > 0)
-    );
-  };
-
-  const handleSearch = (e) => {
     e.preventDefault();
     if (isBeautySupplyItem(searchQuery)) setHistory(saveSearchTerm(searchQuery));
   };
