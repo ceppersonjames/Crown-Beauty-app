@@ -49,49 +49,79 @@ export function getClosestStores(userLat, userLng, limit = 3) {
     .slice(0, limit);
 }
 
-function buildProductIllustration(title, subtitle, bg, shapeSvg) {
-  const svg = `<svg xmlns="http://w3.org" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="${bg}"/>${shapeSvg}<text x="200" y="192" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2D263B" text-anchor="middle">${title}</text><text x="200" y="214" font-family="sans-serif" font-size="11" fill="#B76E79" text-anchor="middle">${subtitle}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-export const CATEGORY_ART = {
-  "Edge Control & Gels": buildProductIllustration("EDGE CONTROL & STYLING GEL", "24-Hr Sleek Hold • No Flake", "#EDE7FA", `<rect x="155" y="55" width="90" height="22" rx="6" fill="#B76E79"/><rect x="150" y="77" width="100" height="72" rx="14" fill="#7C83FD"/><circle cx="200" cy="113" r="20" fill="#FFFFFF" opacity="0.85"/>`),
-  "Braiding & Crochet Hair": buildProductIllustration("PRE-STRETCHED BRAID & CROCHET", "Tangle-Free • Hot-Water Set", "#F9ECEE", `<path d="M175 45 C160 85, 190 115, 175 155 M200 45 C185 85, 215 115, 200 155 M225 45 C210 85, 240 115, 225 155" stroke="#2D263B" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="165" y="65" width="70" height="16" rx="4" fill="#B76E79"/>`),
-  "Wigs & Human Hair": buildProductIllustration("HD LACE WIGS & REMY BUNDLES", "Pre-Plucked • 100% Heat Safe", "#EAE8FF", `<path d="M145 145 C145 65, 255 65, 255 145" stroke="#2D263B" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M165 92 Q200 72 235 92" stroke="#B76E79" stroke-width="4" stroke-dasharray="5,4" fill="none"/>`),
-  "Hair Care & Oils": buildProductIllustration("SCALP OILS, SHAMPOO & MASQUES", "Biotin • Chebe • Moisture Rich", "#F3E8FF", `<rect x="186" y="42" width="28" height="24" rx="5" fill="#B76E79"/><rect x="172" y="66" width="56" height="88" rx="14" fill="#7C83FD"/><path d="M200 88 C212 104, 212 122, 200 128 C188 122, 188 104, 200 88 Z" fill="#FFFFFF"/>`),
-  "Wig Glue & Lace Care": buildProductIllustration("LACE ADHESIVE, TINT & MELT", "Waterproof • Invisible Hold", "#FCE7F3", `<polygon points="182,50 218,50 212,72 188,72" fill="#B76E79"/><rect x="176" y="72" width="48" height="82" rx="8" fill="#5A62E0"/><rect x="184" y="92" width="32" height="36" rx="4" fill="#FFFFFF" opacity="0.9"/>`),
-  "Bonnets, Tools & Essentials": buildProductIllustration("SATIN BONNETS, LASHES & NAILS", "Stylist & Overnight Must-Haves", "#EEF2FF", `<ellipse cx="200" cy="96" rx="55" ry="42" fill="#7C83FD"/><rect x="148" y="122" width="104" height="16" rx="8" fill="#B76E79"/>`),
-};
+export const CATEGORY_LIST = [
+  "Edge Control, Gels & Pomades",
+  "Braiding & Crochet Hair",
+  "Wigs & Human Hair",
+  "Hair Color, Gloss & Henna",
+  "Relaxers & Texturizers",
+  "Shampoos, Conditioners & Moisturizers",
+  "Hair Care & Oils",
+  "Wig Glue & Lace Care",
+  "Bonnets, Tools & Essentials",
+];
 const BASE_ITEMS = [
-  { name: "Diamond Edges Black Panther Strong Edge Control (4 oz)", category: "Edge Control & Gels", price: 9.99, description: "24-hour extreme hold vegan edge pomade with Biotin. Non-flaking sleek finish." },
-  { name: "Ebin 24 Hour Edge Tamer Extra Mega Hold (2.7 oz)", category: "Edge Control & Gels", price: 7.99, description: "Humidity-resistant extreme firm hold for 4C coily textures with zero white residue." },
-  { name: "Ampro Shine 'n Jam Magic Fingers Edge Magic (4 oz)", category: "Edge Control & Gels", price: 8.49, description: "Braider-formulated conditioning gel with silk proteins for clean parting." },
-  { name: "Style Factor Edge Booster Pomade - Pineapple (3.4 oz)", category: "Edge Control & Gels", price: 7.49, description: "Water-based strong hold styling pomade enriched with natural argan oil." },
-  { name: "Eco Style Olive Oil Styling Gel (16 oz)", category: "Edge Control & Gels", price: 5.99, description: "Alcohol-free maximum hold curl and edge styling gel with pure olive oil." },
-  { name: "Outre X-Pression Pre-Stretched Braiding Hair 3X (52 in - 1B)", category: "Braiding & Crochet Hair", price: 7.49, description: "3-bundle value pack of tangle-free pre-feathered Kanekalon fiber. Hot-water set ready." },
-  { name: "Sensationnel Ruwa Pre-Stretched 3X Braids (24 in - 1B)", category: "Braiding & Crochet Hair", price: 6.99, description: "Lightweight water-repellent Aquatex fiber for fast-drying knotless braids." },
-  { name: "Freetress Synthetic Crochet Braid Water Wave (22 in - 1B)", category: "Braiding & Crochet Hair", price: 7.99, description: "Bouncy water wave curl pattern for bohemian knotless braids and crochet installs." },
-  { name: "Bobbi Boss Nu Locs Crochet Faux Locs (24 in - 1B)", category: "Braiding & Crochet Hair", price: 8.99, description: "Pre-looped lightweight distressed faux locs with natural movement." },
-  { name: "Outre Melted Hairline HD Lace Front Wig - Martina (1B)", category: "Wigs & Human Hair", price: 46.99, description: "Soft HD transparent 13x4 lace wig with pre-plucked hairline and baby hairs." },
-  { name: "Sensationnel Cloud 9 13x6 Frontal Wig - Kiyari (1B)", category: "Wigs & Human Hair", price: 54.99, description: "Ear-to-ear 13x6 deep parting HD lace frontal wig with bleached-look knots." },
+  { name: "Diamond Edges Black Panther Strong Edge Control (4 oz)", category: "Edge Control, Gels & Pomades", price: 9.99, description: "24-hour extreme hold vegan edge pomade with Biotin. Non-flaking sleek finish." },
+  { name: "Murray's Original Hair Dressing Pomade (3 oz)", category: "Edge Control, Gels & Pomades", price: 4.49, description: "Classic heavy-hold beeswax styling pomade for waves, braids, and edge control." },
+  { name: "Blue Magic Bergamot Hair & Scalp Conditioner Pomade (12 oz)", category: "Edge Control, Gels & Pomades", price: 4.99, description: "Moisture-sealing bergamot and olive oil pomade that prevents dryness and breakage." },
+  { name: "Style Factor Edge Booster Pomade - Pineapple (3.4 oz)", category: "Edge Control, Gels & Pomades", price: 7.49, description: "Water-based strong hold styling pomade enriched with natural argan oil." },
+  { name: "Ampro Shine 'n Jam Magic Fingers Edge Magic (4 oz)", category: "Edge Control, Gels & Pomades", price: 8.49, description: "Braider-formulated conditioning gel with silk proteins for clean parting." },
+  { name: "Outre X-Pression Pre-Stretched Braiding Hair 3X (52 in)", category: "Braiding & Crochet Hair", price: 7.49, description: "3-bundle value pack of tangle-free pre-feathered Kanekalon fiber. Hot-water set ready." },
+  { name: "Freetress Synthetic Crochet Braid Water Wave (22 in)", category: "Braiding & Crochet Hair", price: 7.99, description: "Bouncy water wave curl pattern for bohemian knotless braids and crochet installs." },
+  { name: "Freetress Deep Twist Crochet Hair (22 in)", category: "Braiding & Crochet Hair", price: 7.99, description: "Soft pre-looped spiral curl crochet hair for full-volume protective styles." },
+  { name: "Bobbi Boss Nu Locs Crochet Faux Locs (24 in)", category: "Braiding & Crochet Hair", price: 8.99, description: "Pre-looped lightweight distressed faux locs with natural movement." },
+  { name: "Outre X-Pression Cuban Twist Crochet Braid (24 in)", category: "Braiding & Crochet Hair", price: 8.49, description: "Natural kinky-coily marley twist hair for passion twists and spring twists." },
+  { name: "Outre Melted Hairline HD Lace Front Wig - Martina", category: "Wigs & Human Hair", price: 46.99, description: "Soft HD transparent 13x4 lace wig with pre-plucked hairline and baby hairs." },
+  { name: "Sensationnel Cloud 9 13x6 Frontal Wig - Kiyari", category: "Wigs & Human Hair", price: 54.99, description: "Ear-to-ear 13x6 deep parting HD lace frontal wig with bleached-look knots." },
   { name: "Saga Brazilian 100% Remy Human Hair Bundle - Body Wave (18 in)", category: "Wigs & Human Hair", price: 64.99, description: "Shed-resistant 100% Remy human hair weft bundle; dyeable and heat-safe." },
+  { name: "Adore Semi-Permanent Hair Color (4 oz)", category: "Hair Color, Gloss & Henna", price: 6.49, description: "Alcohol-free, peroxide-free semi-permanent deposit color for vibrant shine." },
+  { name: "Clairol Jazzing Sheer Semi-Permanent Hair Gloss & Glaze (3 oz)", category: "Hair Color, Gloss & Henna", price: 6.99, description: "Translucent color glaze that boosts shine and refreshes dull tones without ammonia." },
+  { name: "Dark and Lovely Fade Resist Permanent Hair Color Kit", category: "Hair Color, Gloss & Henna", price: 8.99, description: "Moisture-seal permanent hair dye formulated specifically for textured and relaxed hair." },
+  { name: "Creme of Nature Exotic Shine Permanent Hair Color", category: "Hair Color, Gloss & Henna", price: 8.49, description: "Argan oil infused permanent hair color with micro-sphere technology for rich color." },
+  { name: "ORS Olive Oil Hues Semi-Permanent Conditioning Color (3 oz)", category: "Hair Color, Gloss & Henna", price: 6.99, description: "Ammonia-free conditioning color glaze safe for relaxed and natural hair." },
+  { name: "Rainbow Research 100% Natural Henna Hair Color & Conditioner (4 oz)", category: "Hair Color, Gloss & Henna", price: 9.99, description: "Pure botanical henna powder that coats, strengthens, and tints hair naturally." },
+  { name: "L'Oreal Colorista Temporary 1-Day Hair Color Spray (2 oz)", category: "Hair Color, Gloss & Henna", price: 9.49, description: "Instant wash-out temporary color spray with zero bleach or commitment." },
+  { name: "ORS Olive Oil Built-In Protection No-Lye Relaxer Kit (Regular)", category: "Relaxers & Texturizers", price: 9.99, description: "Complete no-lye crème relaxer system with neutralizing shampoo and replenishing pak." },
+  { name: "African Pride Olive Miracle Deep Conditioning No-Lye Relaxer Kit", category: "Relaxers & Texturizers", price: 7.49, description: "Crème-on-crème no-lye relaxer enriched with extra virgin olive oil and shea butter." },
+  { name: "Dark and Lovely Triple Nourished Silkening Relaxer Kit (Super)", category: "Relaxers & Texturizers", price: 9.49, description: "Shea butter, avocado, and olive oil no-lye relaxer for coarse hair textures." },
+  { name: "S-Curl Texturizer Wave & Curl Creme Kit (Regular)", category: "Relaxers & Texturizers", price: 7.99, description: "Mild texturizing formula that loosens tight coils into soft S-shaped waves and curls." },
+  { name: "SoftSheen-Carson Care Free Curl Chemical Free Texturizer", category: "Relaxers & Texturizers", price: 8.49, description: "Gentle curl-softening texturizer for manageable wash-and-go coil definition." },
+  { name: "Design Essentials Honey Creme Moisture Retention Shampoo (12 oz)", category: "Shampoos, Conditioners & Moisturizers", price: 14.99, description: "Sulfate-free ultra-hydrating shampoo that detangles and softens dry curls." },
+  { name: "Mielle Babassu & Mint Deep Conditioner Masque (8 oz)", category: "Shampoos, Conditioners & Moisturizers", price: 12.99, description: "Protein-moisture balanced deep conditioner that restores elasticity and shine." },
+  { name: "SheaMoisture Coconut & Hibiscus Curl & Shine Conditioner (13 oz)", category: "Shampoos, Conditioners & Moisturizers", price: 11.99, description: "Silk protein and neem oil rinse-out conditioner for frizz-free curl hydration." },
+  { name: "Pink Original Oil Moisturizer Hair Lotion (12 oz)", category: "Shampoos, Conditioners & Moisturizers", price: 6.99, description: "Classic vitamin E and provitamin B5 daily hair lotion for dry scalps and heat protection." },
+  { name: "TGIN Butter Cream Daily Moisturizer for Natural Hair (12 oz)", category: "Shampoos, Conditioners & Moisturizers", price: 15.99, description: "Shea butter and vitamin E daily leave-in moisturizer for soft, defined twists." },
   { name: "Mielle Organics Rosemary Mint Scalp & Hair Oil (2 oz)", category: "Hair Care & Oils", price: 10.99, description: "Biotin-infused scalp and hair strengthening oil for protective styles and daily care." },
-  { name: "The Doux Mousse Def Texture Foam (7 oz)", category: "Hair Care & Oils", price: 13.99, description: "All-in-one curl definition and silk wrap styling foam with zero crunch." },
-  { name: "African Pride Aloe & Coconut Water Pre-Shampoo (12 oz)", category: "Hair Care & Oils", price: 6.99, description: "Slip-rich pre-wash detangler that melts knots before shampooing." },
+  { name: "Wild Growth Hair Oil Original Formula (4 oz)", category: "Hair Care & Oils", price: 9.49, description: "Concentrated botanical oil blend that thickens hair and softens new growth." },
   { name: "Bold Hold Extreme Creme Lace Wig Adhesive (1.3 oz)", category: "Wig Glue & Lace Care", price: 19.99, description: "Water-based waterproof lace adhesive engineered for humidity resistance." },
   { name: "Ebin Wonder Lace Bond Melting Spray Extreme Hold (8.45 oz)", category: "Wig Glue & Lace Care", price: 11.99, description: "Invisible glueless lace melting spray that blends wig lace seamlessly." },
-  { name: "Ebin Tinted Lace Aerosol Spray - Medium Dark Brown", category: "Wig Glue & Lace Care", price: 8.99, description: "Fast-drying lace tint spray matching HD lace to medium-dark skin tones." },
   { name: "XL Double-Layered Reversible Satin Bonnet (Lavender/Rose)", category: "Bonnets, Tools & Essentials", price: 6.99, description: "Wide-band non-slip jumbo satin bonnet for long box braids and silk presses." },
   { name: "HD Breathable Wig Caps 2-Pack (Dark Brown)", category: "Bonnets, Tools & Essentials", price: 2.99, description: "Ultra-thin stretch nylon stocking caps for flat lace wig installs." },
-  { name: "25mm Fluffy 3D Faux Mink Strip Lashes 3-Pack + Glue", category: "Bonnets, Tools & Essentials", price: 8.99, description: "Reusable wispy 25mm strip lashes with flexible cotton band." },
+];
+const SHADES = [
+  "1 Jet Black",
+  "1B Off Black",
+  "2 Dark Brown",
+  "4 Medium Brown",
+  "27 Honey Blonde",
+  "30 Auburn",
+  "33 Dark Auburn",
+  "350 Copper Red",
+  "613 Platinum Blonde",
+  "Burgundy / Wine",
+  "Blue Black",
+  "Clear Gloss",
+  "T1B/27 Ombre",
+  "T1B/30 Ombre",
+  "Dark & Lovely Cinnamon",
+  "Chestnut Blonde",
+  "Mahogany",
 ];
 
-const SHADES = ["1 Jet Black", "1B Off Black", "2 Dark Brown", "4 Med Brown", "27 Honey Blonde", "30 Auburn", "T1B/27 Ombre", "T1B/30 Ombre", "613 Blonde", "350 Copper"];
-
-function buildCategorical300() {
+function buildCategorical600() {
   const items = [];
   let count = 1;
-  while (items.length < 300) {
+  while (items.length < 600) {
     const base = BASE_ITEMS[(count - 1) % BASE_ITEMS.length];
     const shade = SHADES[Math.floor((count - 1) / BASE_ITEMS.length) % SHADES.length];
     const fullName = count <= BASE_ITEMS.length ? base.name : `${base.name} — ${shade}`;
@@ -100,21 +130,26 @@ function buildCategorical300() {
       name: fullName,
       category: base.category,
       price: base.price,
-      image: CATEGORY_ART[base.category],
       description: base.description,
       productUrl: `https://google.com{encodeURIComponent(fullName + " beauty supply")}`,
     });
     count++;
   }
-  const order = Object.keys(CATEGORY_ART);
-  return items.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  return items.sort((a, b) => CATEGORY_LIST.indexOf(a.category) - CATEGORY_LIST.indexOf(b.category));
 }
 
-export const STORE_CATALOG = buildCategorical300();
+export const STORE_CATALOG = buildCategorical600();
 
 const HISTORY_KEY = "cb_beauty_search_history";
 const CUSTOM_KEY = "cb_beauty_custom_items";
-const BEAUTY_TERMS = ["hair", "wig", "lace", "braid", "edge", "gel", "oil", "shampoo", "conditioner", "bonnet", "lash", "nail", "acrylic", "glue", "tint", "loc", "twist", "crochet", "bundle", "closure", "frontal", "mousse", "spray", "comb", "brush", "cap", "scarf", "durag", "clip", "relaxer", "dye", "color", "serum", "butter", "cream", "mask", "pomade", "lip", "gloss", "brow", "makeup"];
+const BEAUTY_TERMS = [
+  "hair", "wig", "lace", "braid", "edge", "gel", "oil", "shampoo", "conditioner",
+  "bonnet", "lash", "nail", "acrylic", "glue", "tint", "loc", "twist", "crochet",
+  "bundle", "closure", "frontal", "mousse", "spray", "comb", "brush", "cap",
+  "scarf", "durag", "clip", "relaxer", "texturizer", "dye", "color", "gloss",
+  "glaze", "henna", "semi", "permanent", "temporary", "serum", "butter", "cream",
+  "mask", "moisturizer", "lotion", "pomade", "wax", "lip", "gloss", "brow", "makeup"
+];
 
 export function isBeautySupplyItem(q) {
   const t = q.toLowerCase().trim();
@@ -144,7 +179,6 @@ export function createCustomSourcedProduct(name, category, notes = "") {
     name: `${name.trim()} (Custom Beauty Request)`,
     category,
     price: 14.99,
-    image: CATEGORY_ART[category] || CATEGORY_ART["Braiding & Crochet Hair"],
     description: notes.trim() || "Custom beauty supply item sourced in-store with live video/photo approval.",
     productUrl: `https://google.com{encodeURIComponent(name.trim() + " beauty supply")}`,
   };
