@@ -15,13 +15,15 @@ const CATEGORIES = ["All", ...CATEGORY_LIST];
 
 function CrownLogo() {
   return (
-    <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
-      <rect width="48" height="48" rx="14" fill="#EDE7FA" />
-      <path d="M10 32L13 17L20 24L24 14L28 24L35 17L38 32H10Z" fill="#B76E79" stroke="#7C83FD" strokeWidth="2" strokeLinejoin="round" />
-      <rect x="11" y="34" width="26" height="4" rx="2" fill="#7C83FD" />
+    <svg width="46" height="46" viewBox="0 0 100 100" fill="none">
+      <rect width="100" height="100" rx="24" fill="#EDE7FA" />
+      <path d="M22 68 L28 36 L42 50 L50 28 L58 50 L72 36 L78 68 Z" fill="#B76E79" stroke="#7C83FD" strokeWidth="4" strokeLinejoin="round" />
+      <rect x="24" y="73" width="52" height="7" rx="3.5" fill="#7C83FD" />
+      <circle cx="50" cy="22" r="4" fill="#7C83FD" />
     </svg>
   );
 }
+
 
 function ProductPicture({ category, compact = false }) {
   const h = compact ? 54 : 135;
