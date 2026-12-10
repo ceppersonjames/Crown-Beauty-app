@@ -33,6 +33,18 @@ export default function App() {
   const [posMethod, setPosMethod] = useState("cashapp");
   const [replacementRule, setReplacementRule] = useState("live_video");
   const [customerPhone, setCustomerPhone] = useState("");
+    const detectCustomerLocation = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    });
+  };
+
+  const nearestStores = useMemo(
+    () => getClosestStores(userCoords?.lat, userCoords?.lng, 3),
+    [userCoords]
+  );
+
   const [livePhotoPreview, setLivePhotoPreview] = useState(null);
   const [orderPlaced, setOrderPlaced] = useState(false);
 
