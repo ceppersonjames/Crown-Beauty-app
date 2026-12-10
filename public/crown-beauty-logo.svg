@@ -1,4 +1,5 @@
-<svg xmlns="http://w3.org" width="500" height="500" viewBox="0 0 500 500">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" xmlns="http://w3.org" width="500" height="500" viewBox="0 0 500 500">
   <defs>
     <linearGradient id="roseGold" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#E6A4B4" />
