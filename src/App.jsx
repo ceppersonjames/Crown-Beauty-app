@@ -1,212 +1,293 @@
-import React, { useState, useMemo } from 'react';
-import { STORE_CATALOG, STORES, PAYMENT_CONFIG } from './catalog.js';
+
+import React, { useState, useMemo } from "react";
+import {
+  PAYMENT_CONFIG,
+  STORE_CATALOG,
+  getSourcingStoresForProduct,
+  isBeautySupplyItem,
+  getSearchHistory,
+  saveSearchTerm,
+  getCustomCatalogItems,
+  createCustomSourcedProduct,
+} from "./catalog";
+
+const CATEGORIES = [
+  "All",
+  "Edge Control & Gels",
+  "Hair Care & Oils",
+  "Braiding & Crochet Hair",
+  "Wigs & Human Hair",
+  "Wig Glue & Lace Care",
+  "Bonnets, Tools & Essentials",
+];
 
 export default function App() {
-  const [tab, setTab] = useState('customer');
-  const [showRates, setShowRates] = useState(false);
-  const [markup, setMarkup] = useState(25);
-  const [delivFee, setDelivFee] = useState(6.99);
-  const [svcFee, setSvcFee] = useState(3.99);
-  const [driverBase, setDriverBase] = useState(5.0);
-  const [shopBonus, setShopBonus] = useState(3.0);
-
-  const [store, setStore] = useState(STORES[0]);
-  const [colors, setColors] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCat, setSelectedCat] = useState("All");
+  const [customCat, setCustomCat] = useState(CATEGORIES[1]);
+  const [customNotes, setCustomNotes] = useState("");
+  const [history, setHistory] = useState(() => getSearchHistory());
+  const [customItems, setCustomItems] = useState(() => getCustomCatalogItems());
   const [cart, setCart] = useState([]);
-  const [payMethod, setPayMethod] = useState('cashapp');
-  const [tip, setTip] = useState(5);
-  const [address, setAddress] = useState('');
-  const [order, setOrder] = useState(null);
-  const [picked, setPicked] = useState({});
-  const [step, setStep] = useState('shopping');
+  const [isMonthlyMember, setIsMonthlyMember] = useState(false);
+  const [posMethod, setPosMethod] = useState("cashapp");
+  const [replacementRule, setReplacementRule] = useState("live_video");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [livePhotoPreview, setLivePhotoPreview] = useState(null);
+  const [orderPlaced, setOrderPlaced] = useState(false);
 
-  const price = (p) => Number((p * (1 + markup / 100)).toFixed(2));
+  const catalog = useMemo(() => [...customItems, ...STORE_CATALOG], [customItems]);
 
-  const addItem = (item) => {
-    const color = colors[item.id] || item.colors[0];
+  const filtered = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return catalog.filter((item) => {
+      const catOk = selectedCat === "All" || item.category === selectedCat;
+      const qOk = !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+  }, [catalog, selectedCat, searchQuery]);
+
+  const isBeautyValid = isBeautySupplyItem(searchQuery);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (isBeautyValid) setHistory(saveSearchTerm(searchQuery));
+  };
+
+  const handleCreateCustom = () => {
+    if (!isBeautyValid) return;
+    setHistory(saveSearchTerm(searchQuery));
+    const created = createCustomSourcedProduct(searchQuery, customCat, customNotes);
+    if (!created) return;
+    setCustomItems(getCustomCatalogItems());
+    addToCart(created);
+    setSearchQuery("");
+    setCustomNotes("");
+  };
+
+  const addToCart = (product) => {
     setCart((prev) => {
-      const i = prev.findIndex((x) => x.id === item.id && x.color === color);
-      if (i > -1) {
-        const copy = [...prev];
-        copy[i].qty += 1;
-        return copy;
-      }
-      return [...prev, { ...item, color, qty: 1 }];
+      const found = prev.find((x) => x.id === product.id);
+      if (found) return prev.map((x) => (x.id === product.id ? { ...x, qty: x.qty + 1 } : x));
+      return [...prev, { ...product, qty: 1 }];
     });
   };
 
-  const totals = useMemo(() => {
-    const shelf = cart.reduce((s, i) => s + i.shelfPrice * i.qty, 0);
-    const sub = cart.reduce((s, i) => s + price(i.shelfPrice) * i.qty, 0);
-    const smallFee = cart.length > 0 && sub < 25 ? 3.99 : 0;
-    const total = cart.length ? Number((sub + delivFee + svcFee + smallFee + tip).toFixed(2)) : 0;
-    const driverPay = cart.length ? Number((driverBase + shopBonus + delivFee * 0.5 + tip).toFixed(2)) : 0;
-    return {
-      shelf,
-      sub,
-      smallFee,
-      total,
-      cardLoad: Number((shelf * 1.1).toFixed(2)),
-      driverPay,
-      profit: cart.length ? Number((total - shelf - driverPay).toFixed(2)) : 0,
-    };
-  }, [cart, markup, delivFee, svcFee, driverBase, shopBonus, tip]);
-
-  const placeOrder = () => {
-    if (!cart.length) return;
-    setOrder({
-      id: `CB-${Math.floor(1000 + Math.random() * 9000)}`,
-      store,
-      address: address.trim() || 'Chicago Local Delivery',
-      items: cart,
-      payMethod,
-      tip,
-      total: totals.total,
-      cardLoad: totals.cardLoad,
-      driverPay: totals.driverPay,
-    });
-    setPicked({});
-    setStep('shopping');
-  };
-
+  const subtotal = cart.reduce((sum, x) => sum + x.price * x.qty, 0);
+  const membershipCharge = isMonthlyMember ? PAYMENT_CONFIG.monthlyMembershipFee : 0;
+  const independentServiceFee =
+    subtotal === 0
+      ? 0
+      : isMonthlyMember
+      ? PAYMENT_CONFIG.memberServiceFee
+      : subtotal <= PAYMENT_CONFIG.smallOrderThreshold
+      ? PAYMENT_CONFIG.smallOrderIndependentFee
+      : PAYMENT_CONFIG.standardServiceFee;
+  const deliveryFee =
+    subtotal === 0
+      ? 0
+      : isMonthlyMember && subtotal >= PAYMENT_CONFIG.memberFreeDeliveryThreshold
+      ? 0
+      : !isMonthlyMember && subtotal >= PAYMENT_CONFIG.freeDeliveryThreshold
+      ? 0
+      : PAYMENT_CONFIG.deliveryFee;
+  const total = subtotal + membershipCharge + independentServiceFee + deliveryFee;
+  const activeWallet = PAYMENT_CONFIG.posMethods.find((m) => m.id === posMethod);
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900 p-4 font-sans">
-      <div className="max-w-5xl mx-auto space-y-5">
-        <header className="bg-white p-5 rounded-2xl border border-stone-200 flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold">👑 CROWN BEAUTY</h1>
-            <p className="text-xs text-rose-700 font-semibold">
-              Developed by Designs of Grace LLC • Cash App {PAYMENT_CONFIG.cashAppHandle} • Zelle {PAYMENT_CONFIG.zellePhone}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={() => setTab('customer')} className={`px-3 py-2 rounded-xl text-xs font-bold ${tab === 'customer' ? 'bg-stone-900 text-white' : 'bg-stone-100'}`}>Storefront</button>
-            <button onClick={() => setTab('driver')} className={`px-3 py-2 rounded-xl text-xs font-bold ${tab === 'driver' ? 'bg-rose-700 text-white' : 'bg-stone-100'}`}>Driver View</button>
-            <button onClick={() => setShowRates(!showRates)} className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">Owner Rates</button>
-          </div>
-        </header>
+    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 960, margin: "0 auto", padding: 16 }}>
+      <header style={{ borderBottom: "2px solid #111", paddingBottom: 12, marginBottom: 16 }}>
+        <h1 style={{ margin: 0 }}>Crown Beauty — 24/7 On-Demand Beauty Supply</h1>
+        <p style={{ margin: "4px 0 0", color: "#555" }}>
+          300+ Chicago Beauty Essentials • Live Video/Photo Replacements • Cash App, Zelle, Venmo &amp; PayPal
+        </p>
+      </header>
 
-        {showRates && (
-          <div className="bg-stone-900 text-white p-4 rounded-2xl grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-            <label>Markup {markup}%<input type="range" min="15" max="45" value={markup} onChange={(e) => setMarkup(+e.target.value)} className="w-full" /></label>
-            <label>Delivery ${delivFee}<input type="range" min="3.99" max="12.99" step="0.5" value={delivFee} onChange={(e) => setDelivFee(+e.target.value)} className="w-full" /></label>
-            <label>Service ${svcFee}<input type="range" min="1.99" max="7.99" step="0.5" value={svcFee} onChange={(e) => setSvcFee(+e.target.value)} className="w-full" /></label>
-            <label>Driver Base ${driverBase}<input type="range" min="3" max="8" step="0.5" value={driverBase} onChange={(e) => setDriverBase(+e.target.value)} className="w-full" /></label>
-            <label>Shop Bonus ${shopBonus}<input type="range" min="1.5" max="6" step="0.5" value={shopBonus} onChange={(e) => setShopBonus(+e.target.value)} className="w-full" /></label>
-          </div>
-        )}
+      <form onSubmit={handleSearch} style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search hair, wigs, braiding hair, edge gel, lashes, nails..."
+          style={{ flex: 1, padding: 12, fontSize: 16, borderRadius: 8, border: "1px solid #ccc" }}
+        />
+        <button type="submit" style={{ padding: "12px 18px", background: "#111", color: "#fff", border: "none", borderRadius: 8, fontWeight: 600 }}>
+          Search
+        </button>
+      </form>
 
-        {order && (
-          <div className="bg-emerald-950 text-white p-5 rounded-2xl space-y-2">
-            <div className="flex justify-between items-center">
-              <h2 className="font-extrabold">Order #{order.id} Confirmed • Total: ${order.total.toFixed(2)}</h2>
-              <button onClick={() => setTab('driver')} className="bg-emerald-600 px-3 py-1.5 rounded-lg text-xs font-bold">Driver View &rarr;</button>
-            </div>
-            {order.payMethod === 'cashapp' && (
-              <p className="text-xs">Send <strong>${order.total.toFixed(2)}</strong> to <strong>{PAYMENT_CONFIG.cashAppHandle}</strong> — <a href={`https://cash.app{PAYMENT_CONFIG.cashAppSlug}/${order.total.toFixed(2)}`} target="_blank" rel="noreferrer" className="underline font-bold">Tap to Open Cash App</a></p>
-            )}
-            {order.payMethod === 'zelle' && <p className="text-xs">Send <strong>${order.total.toFixed(2)}</strong> via Zelle to <strong>{PAYMENT_CONFIG.zellePhone}</strong> (Memo #{order.id}).</p>}
-            {order.payMethod === 'cod' && <p className="text-xs text-amber-300 font-bold">Cash on Delivery: Have ${order.total.toFixed(2)} exact cash ready at {order.address}.</p>}
-          </div>
-        )}
+      {history.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12, alignItems: "center" }}>
+          <span style={{ fontSize: 12, color: "#666" }}>Recent Searches:</span>
+          {history.map((term) => (
+            <button key={term} type="button" onClick={() => setSearchQuery(term)} style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, border: "1px solid #ddd", background: "#f7f7f7" }}>
+              {term}
+            </button>
+          ))}
+        </div>
+      )}
 
-        {tab === 'customer' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="lg:col-span-2 space-y-4">
-              <div className="bg-white p-4 rounded-xl border flex justify-between items-center">
-                <span className="text-xs font-bold">Store:</span>
-                <select value={store} onChange={(e) => setStore(e.target.value)} className="border rounded-lg px-3 py-1.5 text-sm">
-                  {STORES.map((s) => <option key={s}>{s}</option>)}
-                </select>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {STORE_CATALOG.map((item) => {
-                  const activeColor = colors[item.id] || item.colors[0];
-                  return (
-                    <div key={item.id} className="bg-white p-4 rounded-2xl border flex flex-col justify-between">
-                      <div>
-                        <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">{item.category}</span>
-                        <h3 className="font-bold text-sm mt-2">{item.name}</h3>
-                        <p className="text-lg font-extrabold mt-1">${price(item.shelfPrice).toFixed(2)}</p>
-                        {item.colors.length > 1 && (
-                          <div className="mt-2 flex flex-wrap gap-1">
-                            {item.colors.map((c) => (
-                              <button key={c} onClick={() => setColors({ ...colors, [item.id]: c })} className={`text-xs px-2 py-0.5 rounded border ${activeColor === c ? 'bg-stone-900 text-white' : 'bg-stone-50'}`}>{c}</button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <button onClick={() => addItem(item)} className="mt-3 w-full bg-rose-700 text-white font-bold py-2 rounded-xl text-xs">+ Add to Bag</button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10, marginBottom: 16 }}>
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setSelectedCat(cat)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 999,
+              border: "1px solid #111",
+              background: selectedCat === cat ? "#111" : "#fff",
+              color: selectedCat === cat ? "#fff" : "#111",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
 
-            <div className="bg-white p-5 rounded-2xl border space-y-4 h-fit">
-              <h2 className="font-bold border-b pb-2">Your Beauty Bag</h2>
-              {cart.map((item, idx) => (
-                <div key={idx} className="flex justify-between text-xs border-b pb-2">
-                  <div><p className="font-bold">{item.qty}x {item.name}</p><p className="text-stone-500">Shade: {item.color}</p></div>
-                  <div className="text-right">
-                    <p className="font-bold">${(price(item.shelfPrice) * item.qty).toFixed(2)}</p>
-                    <button onClick={() => setCart(cart.filter((_, i) => i !== idx))} className="text-red-600">Remove</button>
-                  </div>
-                </div>
-              ))}
-              <input type="text" placeholder="Chicago Delivery Address" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full border rounded-xl px-3 py-2 text-xs" />
-              <div>
-                <p className="text-xs font-bold mb-1">Driver Tip (100% to Driver): ${tip}</p>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {[0, 3, 5, 8].map((t) => (
-                    <button key={t} onClick={() => setTip(t)} className={`py-1.5 rounded-lg text-xs font-bold border ${tip === t ? 'bg-stone-900 text-white' : 'bg-stone-50'}`}>${t}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 text-xs">
-                <button onClick={() => setPayMethod('cashapp')} className={`p-2 rounded-xl border font-bold ${payMethod === 'cashapp' ? 'bg-emerald-50 border-emerald-600' : ''}`}>Cash App<span className="block text-[10px]">{PAYMENT_CONFIG.cashAppHandle}</span></button>
-                                <button onClick={() => setPayMethod('zelle')} className={`p-2 rounded-xl border font-bold ${payMethod === 'zelle' ? 'bg-purple-50 border-purple-600' : ''}`}>Zelle<span className="block text-[10px]">{PAYMENT_CONFIG.zellePhone}</span></button>
-                <button onClick={() => setPayMethod('cod')} className={`p-2 rounded-xl border font-bold ${payMethod === 'cod' ? 'bg-amber-50 border-amber-600' : ''}`}>Cash<span className="block text-[10px]">On Delivery</span></button>
-              </div>
-              <div className="bg-stone-50 p-3 rounded-xl text-xs space-y-1 border">
-                <div className="flex justify-between"><span>Subtotal:</span><span>${totals.sub.toFixed(2)}</span></div>
-                <div className="flex justify-between"><span>Delivery + Service:</span><span>${cart.length ? (delivFee + svcFee).toFixed(2) : '0.00'}</span></div>
-                {totals.smallFee > 0 && <div className="flex justify-between text-amber-700"><span>Small-Order Fee (&lt;$25):</span><span>${totals.smallFee.toFixed(2)}</span></div>}
-                <div className="flex justify-between text-emerald-700"><span>Driver Tip:</span><span>${cart.length ? tip.toFixed(2) : '0.00'}</span></div>
-                <div className="flex justify-between font-extrabold text-sm border-t pt-1"><span>Total Due:</span><span>${totals.total.toFixed(2)}</span></div>
-                {showRates && cart.length > 0 && <div className="flex justify-between text-emerald-700 font-bold border-t pt-1"><span>Owner Net Margin:</span><span>${totals.profit.toFixed(2)}</span></div>}
-              </div>
-              <button onClick={placeOrder} disabled={!cart.length} className="w-full bg-stone-900 disabled:bg-stone-300 text-white font-bold py-3 rounded-xl text-xs">Place Order</button>
-            </div>
+      {searchQuery.trim() && filtered.length === 0 && (
+        isBeautyValid ? (
+          <div style={{ border: "2px dashed #b45309", background: "#fffbeb", padding: 14, borderRadius: 10, marginBottom: 18 }}>
+            <h3 style={{ margin: "0 0 6px" }}>Add Unlisted Beauty Item: &ldquo;{searchQuery}&rdquo;</h3>
+            <select value={customCat} onChange={(e) => setCustomCat(e.target.value)} style={{ width: "100%", padding: 10, marginBottom: 8, borderRadius: 6 }}>
+              {CATEGORIES.slice(1).map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <input
+              type="text"
+              value={customNotes}
+              onChange={(e) => setCustomNotes(e.target.value)}
+              placeholder="Shade code, inches, brand (e.g. Color 1B, 24 in)..."
+              style={{ width: "100%", padding: 10, marginBottom: 8, borderRadius: 6, border: "1px solid #ccc", boxSizing: "border-box" }}
+            />
+            <button type="button" onClick={handleCreateCustom} style={{ padding: "10px 14px", background: "#b45309", color: "#fff", border: "none", borderRadius: 8, fontWeight: 600 }}>
+              + Add to App &amp; Bag ($14.99 Est.)
+            </button>
           </div>
         ) : (
-          <div className="bg-white p-5 rounded-2xl border max-w-xl mx-auto space-y-4">
-            {!order ? <p className="text-center text-stone-500 py-8 text-sm">Place an order on the Storefront tab first.</p> : (
-              <>
-                <div className="flex justify-between border-b pb-3">
-                  <div><p className="text-xs font-bold text-rose-700">#{order.id} • {order.address}</p><h2 className="font-extrabold">{order.store}</h2></div>
-                  <p className="font-extrabold text-emerald-700">Driver Pay: ${order.driverPay.toFixed(2)}</p>
+          <div style={{ border: "1px solid #fecaca", background: "#fef2f2", color: "#991b1b", padding: 12, borderRadius: 8, marginBottom: 18 }}>
+            <strong>Beauty Supply Items Only:</strong> Include a beauty term (e.g., <em>hair, wig, lace, braid, edge gel, bonnet, lash, nail</em>) to add a custom request.
+          </div>
+        )
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 14, marginBottom: 26 }}>
+        {filtered.slice(0, 30).map((item) => {
+          const stores = getSourcingStoresForProduct(item.id);
+          return (
+            <div key={item.id} style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div>
+                <img src={item.image} alt={item.name} style={{ width: "100%", height: 140, objectFit: "cover", borderRadius: 6, marginBottom: 8 }} />
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#6b7280" }}>{item.category}</div>
+                <h3 style={{ margin: "4px 0", fontSize: 15 }}>{item.name}</h3>
+                <p style={{ fontSize: 13, color: "#4b5563", margin: "4px 0 8px" }}>{item.description}</p>
+                <div style={{ fontSize: 11, color: "#065f46", background: "#ecfdf5", padding: "4px 8px", borderRadius: 4 }}>
+                  Shopper Hubs: {stores.map((s) => s.name).join(", ")}
                 </div>
-                <p className="text-xs p-3 rounded-xl bg-amber-50 border border-amber-200 font-semibold">
-                  {order.payMethod === 'cod' ? `COLLECT $${order.total.toFixed(2)} CASH AT DROP-OFF` : `Prepaid (${order.payMethod.toUpperCase()}) • Virtual Card Limit: $${order.cardLoad.toFixed(2)}`}
-                </p>
-                {order.items.map((item, idx) => (
-                  <label key={idx} className="flex items-center gap-3 p-3 rounded-xl border text-xs">
-                    <input type="checkbox" checked={!!picked[idx]} onChange={() => setPicked({ ...picked, [idx]: !picked[idx] })} />
-                    <span><strong>{item.qty}x {item.name}</strong> — Shade: {item.color}</span>
-                  </label>
-                ))}
-                <div className="flex gap-2">
-                  <button onClick={() => setStep('checkout')} className="flex-1 bg-stone-900 text-white py-2 rounded-xl text-xs font-bold">2. Receipt Logged</button>
-                  <button onClick={() => setStep('delivered')} className="flex-1 bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold">3. Delivered</button>
-                </div>
-                {step !== 'shopping' && <p className="text-xs text-emerald-800 font-bold">Status updated: {step.toUpperCase()}</p>}
-              </>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
+                <strong style={{ fontSize: 17 }}>${item.price.toFixed(2)}</strong>
+                <button onClick={() => addToCart(item)} style={{ padding: "8px 12px", background: "#111", color: "#fff", border: "none", borderRadius: 6 }}>
+                  Add to Bag
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <section style={{ borderTop: "2px solid #111", paddingTop: 16 }}>
+        <h2>Checkout, Membership &amp; Point of Sale ({cart.reduce((s, i) => s + i.qty, 0)} items)</h2>
+        {cart.map((item) => (
+          <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #eee" }}>
+            <span>{item.name} x{item.qty}</span>
+            <strong>${(item.price * item.qty).toFixed(2)}</strong>
+          </div>
+        ))}
+
+        {/* Instacart-Style Monthly Membership Toggle */}
+        <label style={{ display: "block", background: "#f3f4f6", padding: 12, borderRadius: 8, margin: "12px 0", cursor: "pointer" }}>
+          <input type="checkbox" checked={isMonthlyMember} onChange={(e) => setIsMonthlyMember(e.target.checked)} style={{ marginRight: 8 }} />
+          <strong>Join Crown Beauty+ Monthly (\$9.99/mo):</strong> \$0 delivery on orders \$15+ and reduced \$1.99 service fee (vs. \$3.99 small-order fee under \$10).
+        </label>
+
+        {/* Live Video Chat & Photo Replacement Approval */}
+        <div style={{ border: "1px solid #d1d5db", padding: 12, borderRadius: 8, marginBottom: 12 }}>
+          <label style={{ display: "block", fontWeight: 600, marginBottom: 4 }}>Out-of-Stock Replacement Rule:</label>
+          <select value={replacementRule} onChange={(e) => setReplacementRule(e.target.value)} style={{ width: "100%", padding: 10, borderRadius: 6, marginBottom: 8 }}>
+            {PAYMENT_CONFIG.replacementOptions.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.label}</option>
+            ))}
+          </select>
+          <input
+            type="tel"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            placeholder="Customer phone for Live Video Chat / Photo approval..."
+            style={{ width: "100%", padding: 10, borderRadius: 6, border: "1px solid #ccc", marginBottom: 8, boxSizing: "border-box" }}
+          />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <label style={{ fontSize: 12, background: "#111", color: "#fff", padding: "6px 10px", borderRadius: 6, cursor: "pointer" }}>
+              Shopper Live Photo Check
+              <input type="file" accept="image/*" capture="environment" onChange={(e) => e.target.files?.[0] && setLivePhotoPreview(URL.createObjectURL(e.target.files[0]))} style={{ display: "none" }} />
+            </label>
+            {customerPhone.trim() && (
+              <a href={`https://wa.me{customerPhone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, background: "#059669", color: "#fff", padding: "6px 10px", borderRadius: 6, textDecoration: "none" }}>
+                Start Live Video Chat (WhatsApp)
+              </a>
             )}
           </div>
+          {livePhotoPreview && <img src={livePhotoPreview} alt="Replacement preview" style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 6, marginTop: 8 }} />}
+        </div>
+
+        {/* Point of Sale: PayPal, Cash App, Venmo, Zelle */}
+        <div style={{ border: "1px solid #d1d5db", padding: 12, borderRadius: 8, marginBottom: 12 }}>
+          <strong style={{ display: "block", marginBottom: 8 }}>Select Point of Sale (POS) Payment Method:</strong>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, marginBottom: 8 }}>
+            {PAYMENT_CONFIG.posMethods.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setPosMethod(m.id)}
+                style={{
+                  padding: 10,
+                  borderRadius: 6,
+                  border: posMethod === m.id ? "2px solid #111" : "1px solid #ccc",
+                  background: posMethod === m.id ? "#f9fafb" : "#fff",
+                  fontWeight: posMethod === m.id ? 700 : 400,
+                }}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
+          {activeWallet && (
+            <div style={{ fontSize: 13, background: "#eff6ff", padding: 10, borderRadius: 6 }}>
+              Send <strong>${total.toFixed(2)}</strong> via <strong>{activeWallet.name}</strong> to <strong>{activeWallet.handle}</strong> ({activeWallet.note}).
+            </div>
+          )}
+        </div>
+
+        <div style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 12 }}>
+          <div>Items Subtotal: ${subtotal.toFixed(2)}</div>
+          {isMonthlyMember && <div>Crown Beauty+ Monthly Membership: ${membershipCharge.toFixed(2)}</div>}
+          <div>Independent Service / Small-Order Fee: ${independentServiceFee.toFixed(2)}</div>
+          <div>Delivery Fee: ${deliveryFee.toFixed(2)}</div>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>Total Due: ${total.toFixed(2)}</div>
+        </div>
+
+        <button
+          disabled={cart.length === 0 || !customerPhone.trim()}
+          onClick={() => setOrderPlaced(true)}
+          style={{ width: "100%", padding: 14, background: cart.length === 0 ? "#9ca3af" : "#111", color: "#fff", border: "none", borderRadius: 8, fontSize: 16, fontWeight: 700 }}
+        >
+          Confirm {activeWallet?.name} Payment &amp; Dispatch Driver
+        </button>
+
+        {orderPlaced && (
+          <p style={{ color: "#065f46", fontWeight: 600, marginTop: 10 }}>
+            Order dispatched! Your shopper is heading to the assigned Chicago beauty supply hub and will use {customerPhone} for live video/photo replacement approval.
+          </p>
         )}
-      </div>
+      </section>
     </div>
   );
 }
-
