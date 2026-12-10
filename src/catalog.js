@@ -1,5 +1,6 @@
 export const PAYMENT_CONFIG = {
   currency: "USD",
+  launchMode: "IN_STORE_SHOPPING_DELIVERY",
   monthlyMembershipFee: 9.99,
   smallOrderThreshold: 10.0,
   smallOrderIndependentFee: 3.99,
@@ -11,8 +12,8 @@ export const PAYMENT_CONFIG = {
   posMethods: [
     { id: "cashapp", name: "Cash App", handle: "$CrownBeautyChi", note: "Include Order # in note" },
     { id: "zelle", name: "Zelle", handle: "pay@crownbeauty.app", note: "Instant bank transfer" },
-    { id: "venmo", name: "Venmo", handle: "@CrownBeautyChi", note: "Select Friends/Personal or Business" },
-    { id: "paypal", name: "PayPal", handle: "paypal.me/CrownBeautyChi", note: "Fast checkout" },
+    { id: "venmo", name: "Venmo", handle: "@CrownBeautyChi", note: "Mobile wallet checkout" },
+    { id: "paypal", name: "PayPal", handle: "paypal.me/CrownBeautyChi", note: "Fast wallet checkout" },
   ],
   replacementOptions: [
     { id: "live_video", label: "Live Video Chat Approval (FaceTime / WhatsApp)", default: true },
@@ -23,43 +24,36 @@ export const PAYMENT_CONFIG = {
 };
 
 export const STORES = [
-  {
-    id: "dna_87th",
-    name: "DNA Beauty Supply (Chatham)",
-    address: "712 E 87th St Ste D1A, Chicago, IL 60619",
-    hours: "Mon–Sat 8 AM–10 PM, Sun 8 AM–8 PM",
-  },
-  {
-    id: "dna_halsted",
-    name: "DNA Beauty Supply (Auburn Gresham)",
-    address: "7858 S Halsted St, Chicago, IL 60620",
-    hours: "Mon–Sat 8 AM–9 PM, Sun 8 AM–8 PM",
-  },
-  {
-    id: "sistar_lafayette",
-    name: "Sistar Beauty",
-    address: "8900 S Lafayette Ave, Chicago, IL 60620",
-    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
-  },
-  {
-    id: "rose_79th",
-    name: "Rose Beauty Supply #4",
-    address: "615 E 79th St, Chicago, IL 60619",
-    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
-  },
-  {
-    id: "beauty_trends_wentworth",
-    name: "Beauty Trends Beauty Supply",
-    address: "5401 S Wentworth Ave #1E, Chicago, IL 60609",
-    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
-  },
-  {
-    id: "express_79th",
-    name: "Express Beauty Supply",
-    address: "51 W 79th St, Chicago, IL 60620",
-    hours: "Mon–Sat 8 AM–8 PM, Sun 9 AM–7 PM",
-  },
+  { id: "dna_87th", name: "DNA Beauty Supply (Chatham)", address: "712 E 87th St Ste D1A, Chicago, IL 60619", zip: "60619", lat: 41.7366, lng: -87.6067, hours: "Mon–Sat 8 AM–10 PM, Sun 8 AM–8 PM" },
+  { id: "dna_halsted", name: "DNA Beauty Supply (Auburn Gresham)", address: "7858 S Halsted St, Chicago, IL 60620", zip: "60620", lat: 41.7509, lng: -87.6442, hours: "Mon–Sat 8 AM–9 PM, Sun 8 AM–8 PM" },
+  { id: "sistar_lafayette", name: "Sistar Beauty", address: "8900 S Lafayette Ave, Chicago, IL 60620", zip: "60620", lat: 41.7324, lng: -87.6254, hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM" },
+  { id: "rose_79th", name: "Rose Beauty Supply #4", address: "615 E 79th St, Chicago, IL 60619", zip: "60619", lat: 41.7512, lng: -87.6095, hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM" },
+  { id: "beauty_trends_wentworth", name: "Beauty Trends Beauty Supply", address: "5401 S Wentworth Ave #1E, Chicago, IL 60609", zip: "60609", lat: 41.7963, lng: -87.6305, hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM" },
+  { id: "express_79th", name: "Express Beauty Supply", address: "51 W 79th St, Chicago, IL 60620", zip: "60620", lat: 41.7508, lng: -87.6267, hours: "Mon–Sat 8 AM–8 PM, Sun 9 AM–7 PM" },
+  { id: "west_madison", name: "West Side Beauty Hub (Garfield Park)", address: "4010 W Madison St, Chicago, IL 60624", zip: "60624", lat: 41.8808, lng: -87.7263, hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM" },
+  { id: "north_broadway", name: "North Side Beauty Hub (Uptown)", address: "4612 N Broadway, Chicago, IL 60640", zip: "60640", lat: 41.9658, lng: -87.6581, hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM" },
+  { id: "south_suburb_calumet", name: "South Suburb Beauty Hub (Calumet City)", address: "1550 Torrence Ave, Calumet City, IL 60409", zip: "60409", lat: 41.6098, lng: -87.5592, hours: "Mon–Sat 9 AM–9 PM, Sun 10 AM–6 PM" },
 ];
+
+export function calculateMiles(lat1, lon1, lat2, lon2) {
+  const toRad = (v) => (v * Math.PI) / 180;
+  const R = 3958.8; // Earth radius in miles
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Number((R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))).toFixed(1));
+}
+
+export function getClosestStores(userLat, userLng, limit = 3) {
+  if (!userLat || !userLng) return STORES.slice(0, limit);
+  return [...STORES]
+    .map((store) => ({ ...store, distanceMiles: calculateMiles(userLat, userLng, store.lat, store.lng) }))
+    .sort((a, b) => a.distanceMiles - b.distanceMiles)
+    .slice(0, limit);
+}
+
 const IMG = {
   edge: "https://unsplash.com",
   care: "https://unsplash.com",
