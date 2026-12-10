@@ -1,107 +1,299 @@
-// Crown Beauty Complete 180-Item Storefront Catalog
-// Includes custom SVG product photo cards (image) and full retail descriptions (description)
-
-export const STORE_CATALOG = [
-  { id: 1, name: ... }
-];
-const CATEGORY_THEMES = {
-  "Braiding Hair": { bg: "#2B1810", accent: "#D4AF37", badge: "BRAIDS" },
-  "Human Hair Bundles": { bg: "#1C1412", accent: "#E6C252", badge: "100% HUMAN" },
-  "Lace Front Wigs": { bg: "#24121D", accent: "#F3D06B", badge: "HD LACE" },
-  "Crochet Hair": { bg: "#19221C", accent: "#D4AF37", badge: "CROCHET" },
-  "Ponytails & Updos": { bg: "#261914", accent: "#E2BE5B", badge: "DRAWSTRING" },
-  "Edge Control & Gels": { bg: "#141E26", accent: "#F0CF65", badge: "MAX HOLD" },
-  "Shampoos & Conditioners": { bg: "#132422", accent: "#D4AF37", badge: "MOISTURE" },
-  "Oils & Serums": { bg: "#261F10", accent: "#F5D76E", badge: "SCALP CARE" },
-  "Leave-In & Masks": { bg: "#1D1829", accent: "#E0BD58", badge: "DEEP REPAIR" },
-  "Mousses & Foams": { bg: "#26151B", accent: "#E8C55E", badge: "SETTING FOAM" },
-  "Wig Glue & Melt": { bg: "#1A1A1E", accent: "#F2D16B", badge: "LACE MELT" },
-  "Bonnets & Scarves": { bg: "#261322", accent: "#E5C158", badge: "SATIN SILK" },
-  "Brushes & Combs": { bg: "#1E1A16", accent: "#D4AF37", badge: "STYLING TOOL" },
-  "Hot Tools": { bg: "#291414", accent: "#F4D03F", badge: "CERAMIC PRO" },
-  "Hair Color & Dye": { bg: "#231226", accent: "#E6C252", badge: "VIBRANT COLOR" },
-  "Kids Hair Care": { bg: "#162429", accent: "#F5D76E", badge: "GENTLE KIDS" },
-  "Mens Grooming": { bg: "#161B22", accent: "#D4AF37", badge: "BARBER PRO" },
-  "Clips & Pins": { bg: "#221C16", accent: "#E2BE5B", badge: "ACCESSORIES" }
-};
-
-function escXml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-export function buildProductImage(name, brand, category) {
-  const theme = CATEGORY_THEMES[category] || { bg: "#1E1612", accent: "#D4AF37", badge: "CROWN BEAUTY" };
-  const words = name.split(" ");
-  const line1 = words.slice(0, 3).join(" ");
-  const line2 = words.slice(3, 6).join(" ");
-  const line3 = words.slice(6).join(" ");
-
-  const svg = `<svg xmlns="http://w3.org" width="400" height="400" viewBox="0 0 400 400">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${theme.bg}"/>
-        <stop offset="100%" stop-color="#0D0A09"/>
-      </linearGradient>
-    </defs>
-    <rect width="400" height="400" rx="24" fill="url(#g)"/>
-    <rect x="16" y="16" width="368" height="368" rx="18" fill="none" stroke="${theme.accent}" stroke-opacity="0.45" stroke-width="2"/>
-    <rect x="36" y="36" width="136" height="28" rx="14" fill="${theme.accent}" fill-opacity="0.18"/>
-    <text x="104" y="54" text-anchor="middle" fill="${theme.accent}" font-family="Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1.5">${escXml(theme.badge)}</text>
-    <text x="364" y="54" text-anchor="end" fill="#FFFFFF" fill-opacity="0.65" font-family="Georgia, serif" font-size="12" font-style="italic">Crown Beauty</text>
-    <circle cx="200" cy="145" r="46" fill="${theme.accent}" fill-opacity="0.12" stroke="${theme.accent}" stroke-opacity="0.35" stroke-width="1.5"/>
-    <path d="M178 158 L184 134 L200 146 L216 134 L222 158 Z" fill="${theme.accent}"/>
-    <text x="200" y="222" text-anchor="middle" fill="${theme.accent}" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="2">${escXml(brand.toUpperCase())}</text>
-    <text x="200" y="256" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="20" font-weight="bold">${escXml(line1)}</text>
-    <text x="200" y="282" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="20" font-weight="bold">${escXml(line2)}</text>
-    <text x="200" y="308" text-anchor="middle" fill="#E5E5E5" font-family="Georgia, serif" font-size="17">${escXml(line3)}</text>
-    <text x="200" y="356" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.55" font-family="Arial, sans-serif" font-size="11" letter-spacing="1">${escXml(category.toUpperCase())}</text>
-  </svg>`;
-
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-const RAW_INVENTORY = [
-  // 1. Braiding Hair (10)
-  { id: "cb-001", sku: "CB-BR-001", name: "X-Pression Pre-Stretched Braiding Hair 52\"", brand: "Outre", category: "Braiding Hair", price: 6.99, description: "Lightweight, tangle-free Kanekalon synthetic braiding fiber pre-stretched for natural tapered ends and fast hot-water setting." },
-  { id: "cb-002", sku: "CB-BR-002", name: "Ruwa Pre-Stretched Water Repellent Braid 24\"", brand: "Sensationnel", category: "Braiding Hair", price: 7.49, description: "AquaTex water-repellent braiding hair designed to dry rapidly after swimming or washing without heavy buildup." },
-  { id: "cb-003", sku: "CB-BR-003", name: "EZBraid Professional Pre-Stretched 26\" 3-Pack", brand: "Spetra", category: "Braiding Hair", price: 11.99, description: "Antibacterial itch-free synthetic braiding bundle engineered for sensitive scalps and long-lasting box braids." },
-  { id: "cb-004", sku: "CB-BR-004", name: "Freetress Equal Cuban Twist Braid 24\"", brand: "Shake-N-Go", category: "Braiding Hair", price: 6.49, description: "Soft, coarse-textured marley twist hair ideal for spring twists, passion twists, and faux loc wrapping." },
-  { id: "cb-005", sku: "CB-BR-005", name: "Jamaican Bounce Crochet & Braid Hair 26\"", brand: "Bobbi Boss", category: "Braiding Hair", price: 7.99, description: "Defined spiral curl braiding hair that adds bouncy boho fullness to knotless braids and goddess styles." },
-  { id: "cb-006", sku: "CB-BR-006", name: "Queen B Pre-Stretched Braiding Hair 54\"", brand: "Mane Concept", category: "Braiding Hair", price: 6.29, description: "Ultra-soft flame-retardant braiding fiber with pre-feathered tips for seamless feed-in cornrows." },
-  { id: "cb-007", sku: "CB-BR-007", name: "Afri Naptural 3X Pre-Stretched Braid 58\"", brand: "Mane Concept", category: "Braiding Hair", price: 10.99, description: "Extra-long waist-length 3-bundle value pack with natural yaki texture for fuller, lightweight braids." },
-  { id: "cb-008", sku: "CB-BR-008", name: "Zury Sis Royal Pre-Stretched Braid 48\"", brand: "Zury", category: "Braiding Hair", price: 5.99, description: "Easy-brush, non-slip braiding hair crafted for crisp stitch braids and effortless hot-water curl sealing." },
-  { id: "cb-009", sku: "CB-BR-009", name: "Model Model Glance Braid 3X 52\"", brand: "Model Model", category: "Braiding Hair", price: 10.49, description: "Multi-pack pre-layered braiding fiber delivering smooth finger-combing and zero tangling during installation." },
-  { id: "cb-010", sku: "CB-BR-010", name: "Boho Human Blend Deep Wave Bulk 18\"", brand: "Outre", category: "Braiding Hair", price: 19.99, description: "Human and premium fiber blend bulk hair crafted for soft, frizz-free boho knotless braid curls." },
-
-  // 2. Human Hair Bundles (10)
-  { id: "cb-011", sku: "CB-HH-011", name: "100% Unprocessed Brazilian Body Wave 18\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 64.99, description: "Double-weft virgin Brazilian human hair with a soft, natural S-wave pattern that holds curls and dyes cleanly." },
-  { id: "cb-012", sku: "CB-HH-012", name: "100% Virgin Peruvian Straight Bundle 20\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 69.99, description: "Silky, bone-straight virgin Peruvian weft hair with thick ends from root to tip and minimal shedding." },
-  { id: "cb-013", sku: "CB-HH-013", name: "100% Malaysian Deep Wave Bundle 22\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 74.99, description: "Lush, defined Malaysian deep wave human hair offering high luster and bouncy wet-and-wavy versatility." },
-  { id: "cb-014", sku: "CB-HH-014", name: "Raw Indian Kinky Straight Bundle 18\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 72.99, description: "Blowout-textured raw Indian human hair that blends seamlessly with pressed natural hair." },
-  { id: "cb-015", sku: "CB-HH-015", name: "Virgin Brazilian Loose Wave Bundle 24\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 79.99, description: "Soft, airy beach-wave virgin hair bundle with reinforced machine stitching for reusable sew-ins." },
-  { id: "cb-016", sku: "CB-HH-016", name: "5x5 HD Lace Body Wave Closure 16\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 59.99, description: "Ultra-thin transparent HD Swiss lace closure with pre-plucked hairline for an undetectable scalp finish." },
-  { id: "cb-017", sku: "CB-HH-017", name: "13x4 HD Lace Straight Frontal 18\"", brand: "Crown Royal", category: "Human Hair Bundles", price: 89.99, description: "Ear-to-ear 13x4 HD lace frontal crafted with 100% virgin hair for flexible middle or deep side parts." },
-  { id: "cb-018", sku: "CB-HH-018", name: "Saga Gold 100% Human Hair Yaki 14\"", brand: "MilkyWay", category: "Human Hair Bundles", price: 34.99, description: "Classic 100% human hair yaki weave offering natural volume, heat-styling durability, and smooth sheen." },
-  { id: "cb-019", sku: "CB-HH-019", name: "Empire 100% Human Hair Wet & Wavy 16\"", brand: "Sensationnel", category: "Human Hair Bundles", price: 39.99, description: "Argan-oil infused 100% human hair bundle that wears straight when flat-ironed or wavy when misted." },
-  { id: "cb-020", sku: "CB-HH-020", name: "Pink Lemon 100% Virgin Water Wave 20\"", brand: "Outre", category: "Human Hair Bundles", price: 67.99, description: "Full-cuticle virgin water wave human hair bundle engineered for tangle-free definition and long wear." },
-
-  // 3. Lace Front Wigs (10)
-];export const STORES = [
-  { id: 'all', name: 'All Locations' },
-  { id: 'main', name: 'Main Storefront' }
-];
-
 export const PAYMENT_CONFIG = {
-  currency: 'USD',
-  taxRate: 0.08,
-  pickupEnabled: true,
-  deliveryEnabled: true,
-  deliveryFee: 10.00
+  currency: "USD",
+  monthlyMembershipFee: 9.99,
+  smallOrderThreshold: 10.0,
+  smallOrderIndependentFee: 3.99,
+  standardServiceFee: 2.49,
+  memberServiceFee: 1.99,
+  deliveryFee: 7.99,
+  freeDeliveryThreshold: 35.0,
+  memberFreeDeliveryThreshold: 15.0,
+  posMethods: [
+    { id: "cashapp", name: "Cash App", handle: "$CrownBeautyChi", note: "Include Order # in note" },
+    { id: "zelle", name: "Zelle", handle: "pay@crownbeauty.app", note: "Instant bank transfer" },
+    { id: "venmo", name: "Venmo", handle: "@CrownBeautyChi", note: "Select Friends/Personal or Business" },
+    { id: "paypal", name: "PayPal", handle: "paypal.me/CrownBeautyChi", note: "Fast checkout" },
+  ],
+  replacementOptions: [
+    { id: "live_video", label: "Live Video Chat Approval (FaceTime / WhatsApp)", default: true },
+    { id: "live_photo", label: "Send Live Photo via Text/SMS Before Checkout", default: false },
+    { id: "similar_sub", label: "Allow Similar Brand/Shade of Equal Value", default: false },
+    { id: "refund", label: "Refund Item if Out of Stock", default: false },
+  ],
 };
 
+export const STORES = [
+  {
+    id: "dna_87th",
+    name: "DNA Beauty Supply (Chatham)",
+    address: "712 E 87th St Ste D1A, Chicago, IL 60619",
+    hours: "Mon–Sat 8 AM–10 PM, Sun 8 AM–8 PM",
+  },
+  {
+    id: "dna_halsted",
+    name: "DNA Beauty Supply (Auburn Gresham)",
+    address: "7858 S Halsted St, Chicago, IL 60620",
+    hours: "Mon–Sat 8 AM–9 PM, Sun 8 AM–8 PM",
+  },
+  {
+    id: "sistar_lafayette",
+    name: "Sistar Beauty",
+    address: "8900 S Lafayette Ave, Chicago, IL 60620",
+    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
+  },
+  {
+    id: "rose_79th",
+    name: "Rose Beauty Supply #4",
+    address: "615 E 79th St, Chicago, IL 60619",
+    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
+  },
+  {
+    id: "beauty_trends_wentworth",
+    name: "Beauty Trends Beauty Supply",
+    address: "5401 S Wentworth Ave #1E, Chicago, IL 60609",
+    hours: "Mon–Sat 9 AM–8 PM, Sun 10 AM–6 PM",
+  },
+  {
+    id: "express_79th",
+    name: "Express Beauty Supply",
+    address: "51 W 79th St, Chicago, IL 60620",
+    hours: "Mon–Sat 8 AM–8 PM, Sun 9 AM–7 PM",
+  },
+];
+const IMG = {
+  edge: "https://unsplash.com",
+  care: "https://unsplash.com",
+  braid: "https://unsplash.com",
+  wig: "https://unsplash.com",
+  lace: "https://unsplash.com",
+  acc: "https://unsplash.com",
+};
 
+const CORE_PRODUCTS = [
+  { id: "cb-001", name: "Diamond Edges Black Panther Strong Edge Control (4 oz)", category: "Edge Control & Gels", price: 9.99, image: IMG.edge, description: "24-hour extreme hold vegan edge pomade with Biotin. Non-flaking formula for sleek edges and twists.", sourcingStoreIds: ["dna_87th", "dna_halsted", "sistar_lafayette"] },
+  { id: "cb-002", name: "African Pride Black Castor Miracle Hold & Cover Edges (2.25 oz)", category: "Edge Control & Gels", price: 6.49, image: IMG.edge, description: "Black castor and coconut oil edge gel that tames frizz and covers sparse edges with natural black tint.", sourcingStoreIds: ["dna_87th", "beauty_trends_wentworth", "express_79th"] },
+  { id: "cb-003", name: "Ampro Shine 'n Jam Magic Fingers Edge Magic (4 oz)", category: "Edge Control & Gels", price: 8.49, image: IMG.edge, description: "Braider-formulated conditioning gel with silk proteins for clean parting and frizz-free box braids.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "rose_79th"] },
+  { id: "cb-004", name: "Mielle Organics Rosemary Mint Scalp & Hair Oil (2 oz)", category: "Hair Care & Oils", price: 10.99, image: IMG.care, description: "Biotin-infused scalp and hair strengthening oil for protective styles, braids, and daily moisture.", sourcingStoreIds: ["dna_87th", "beauty_trends_wentworth", "sistar_lafayette"] },
+  { id: "cb-005", name: "The Doux Mousse Def Texture Foam (7 oz)", category: "Hair Care & Oils", price: 13.99, image: IMG.care, description: "All-in-one curl definition and silk wrap styling foam that dries fast with zero crunch.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"] },
+  { id: "cb-006", name: "Outre X-Pression Pre-Stretched Braiding Hair 3X (52 in - 1B)", category: "Braiding & Crochet Hair", price: 7.49, image: IMG.braid, description: "3-bundle value pack of tangle-free pre-feathered Kanekalon braiding fiber. Hot-water set ready.", sourcingStoreIds: ["sistar_lafayette", "dna_87th", "rose_79th"] },
+  { id: "cb-007", name: "Outre Melted Hairline HD Lace Front Wig - Martina (1B)", category: "Wigs & Human Hair", price: 46.99, image: IMG.wig, description: "Soft HD transparent 13x4 lace wig with pre-plucked hairline, baby hairs, and 400F heat-safe fibers.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"] },
+  { id: "cb-008", name: "Bold Hold Extreme Creme Lace Wig Adhesive (1.3 oz)", category: "Wig Glue & Lace Care", price: 19.99, image: IMG.lace, description: "Water-based waterproof lace adhesive engineered for oily skin and humidity resistance.", sourcingStoreIds: ["dna_87th", "sistar_lafayette"] },
+  { id: "cb-009", name: "XL Double-Layered Reversible Satin Bonnet (Black/Gold)", category: "Bonnets, Tools & Essentials", price: 6.99, image: IMG.acc, description: "Wide-band non-slip jumbo satin bonnet sized for long box braids, faux locs, and silk presses.", sourcingStoreIds: ["dna_87th", "dna_halsted", "express_79th"] },
+];
+
+const TEMPLATES = [
+  { base: "Outre X-Pression Pre-Stretched 3X Braids", cat: "Braiding & Crochet Hair", price: 7.49, img: IMG.braid, stores: ["sistar_lafayette", "dna_87th", "rose_79th"], lens: ["42 in", "52 in"], cols: ["1 Jet Black", "2 Dark Brown", "4 Med Brown", "27 Honey Blonde", "30 Auburn", "33 Dark Auburn", "350 Copper", "613 Blonde", "T1B/27 Ombre", "T1B/30 Ombre", "T1B/Burgundy"] },
+  { base: "Sensationnel Ruwa Pre-Stretched 3X Braids", cat: "Braiding & Crochet Hair", price: 6.99, img: IMG.braid, stores: ["sistar_lafayette", "dna_halsted", "rose_79th"], lens: ["24 in", "30 in"], cols: ["1 Jet Black", "2 Dark Brown", "4 Med Brown", "27 Honey Blonde", "30 Auburn", "613 Blonde", "T1B/27", "T1B/30", "T1B/Bug"] },
+  { base: "Freetress Synthetic Crochet Braid", cat: "Braiding & Crochet Hair", price: 7.99, img: IMG.braid, stores: ["sistar_lafayette", "dna_87th", "beauty_trends_wentworth"], lens: ["18 in Deep Twist", "20 in Bohemian", "22 in Water Wave", "24 in Goddess"], cols: ["1", "1B", "2", "4", "27", "30", "T1B/27", "T1B/30"] },
+  { base: "Saga Brazilian 100% Remy Human Hair Bundle", cat: "Wigs & Human Hair", price: 69.99, img: IMG.wig, stores: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"], lens: ["14 in", "16 in", "18 in", "20 in", "22 in", "24 in", "26 in"], cols: ["Straight", "Body Wave", "Deep Wave", "Water Wave"] },
+  { base: "Style Factor Edge Booster Pomade (3.4 oz)", cat: "Edge Control & Gels", price: 7.49, img: IMG.edge, stores: ["dna_87th", "dna_halsted", "sistar_lafayette"], lens: ["3.4 oz Jar"], cols: ["Pineapple", "Strawberry", "Coconut", "Sweet Peach", "Aloe", "Watermelon", "Vanilla", "Mango"] },
+];
+
+const STAPLES = [
+  ["Eco Style Olive Oil Gel (16 oz)", "Edge Control & Gels", 5.99, IMG.edge, ["dna_87th", "express_79th"]],
+  ["Ebin 24 Hour Edge Tamer Extreme Hold (2.7 oz)", "Edge Control & Gels", 7.99, IMG.edge, ["dna_87th", "sistar_lafayette"]],
+  ["Got2b Glued Blasting Freeze Spray (12 oz)", "Edge Control & Gels", 9.49, IMG.edge, ["dna_87th", "dna_halsted"]],
+  ["SheaMoisture Curl Enhancing Smoothie (12 oz)", "Hair Care & Oils", 13.99, IMG.care, ["beauty_trends_wentworth", "sistar_lafayette"]],
+  ["Wild Growth Hair Oil Original (4 oz)", "Hair Care & Oils", 9.49, IMG.care, ["dna_87th", "rose_79th"]],
+  ["Design Essentials Chebe Shampoo (12 oz)", "Hair Care & Oils", 17.49, IMG.care, ["beauty_trends_wentworth", "sistar_lafayette"]],
+  ["tgin Honey Miracle Hair Mask (12 oz)", "Hair Care & Oils", 17.99, IMG.care, ["beauty_trends_wentworth", "sistar_lafayette"]],
+  ["Ghost Bond XL Waterproof Lace Glue (1.3 oz)", "Wig Glue & Lace Care", 16.99, IMG.lace, ["dna_87th", "sistar_lafayette"]],
+  ["Ebin Wonder Lace Bond Melting Spray (8.45 oz)", "Wig Glue & Lace Care", 11.99, IMG.lace, ["dna_87th", "dna_halsted"]],
+  ["Ebin Tinted Lace Spray - Med Dark Brown", "Wig Glue & Lace Care", 8.99, IMG.lace, ["dna_87th", "rose_79th"]],
+  ["Sensationnel Cloud 9 13x6 Frontal Wig - Kiyari (1B)", "Wigs & Human Hair", 54.99, IMG.wig, ["dna_87th", "sistar_lafayette"]],
+  ["Bobbi Boss Nu Locs Crochet Faux Locs (24 in - 1B)", "Braiding & Crochet Hair", 8.99, IMG.braid, ["sistar_lafayette", "dna_87th"]],
+  ["HD Breathable Wig Caps 2-Pack (Dark Brown)", "Bonnets, Tools & Essentials", 2.99, IMG.acc, ["dna_87th", "sistar_lafayette"]],
+  ["Style Factor 3-in-1 Edge Brush & Rat Tail Comb", "Bonnets, Tools & Essentials", 4.99, IMG.acc, ["dna_87th", "rose_79th"]],
+  ["25mm Fluffy 3D Faux Mink Strip Lashes 3-Pack", "Bonnets, Tools & Essentials", 8.99, IMG.acc, ["dna_87th", "express_79th"]],
+];
+const IMG = {
+  edge: "https://unsplash.com",
+  care: "https://unsplash.com",
+  braid: "https://unsplash.com",
+  wig: "https://unsplash.com",
+  lace: "https://unsplash.com",
+  acc: "https://unsplash.com",
+};
+
+const CORE_PRODUCTS = [
+  { id: "cb-001", name: "Diamond Edges Black Panther Strong Edge Control (4 oz)", category: "Edge Control & Gels", price: 9.99, image: IMG.edge, description: "24-hour extreme hold vegan edge pomade with Biotin. Non-flaking formula for sleek edges and twists.", sourcingStoreIds: ["dna_87th", "dna_halsted", "sistar_lafayette"] },
+  { id: "cb-002", name: "African Pride Black Castor Miracle Hold & Cover Edges (2.25 oz)", category: "Edge Control & Gels", price: 6.49, image: IMG.edge, description: "Black castor and coconut oil edge gel that tames frizz and covers sparse edges with natural black tint.", sourcingStoreIds: ["dna_87th", "beauty_trends_wentworth", "express_79th"] },
+  { id: "cb-003", name: "Ampro Shine 'n Jam Magic Fingers Edge Magic (4 oz)", category: "Edge Control & Gels", price: 8.49, image: IMG.edge, description: "Braider-formulated conditioning gel with silk proteins for clean parting and frizz-free box braids.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "rose_79th"] },
+  { id: "cb-004", name: "Mielle Organics Rosemary Mint Scalp & Hair Oil (2 oz)", category: "Hair Care & Oils", price: 10.99, image: IMG.care, description: "Biotin-infused scalp and hair strengthening oil for protective styles, braids, and daily moisture.", sourcingStoreIds: ["dna_87th", "beauty_trends_wentworth", "sistar_lafayette"] },
+  { id: "cb-005", name: "The Doux Mousse Def Texture Foam (7 oz)", category: "Hair Care & Oils", price: 13.99, image: IMG.care, description: "All-in-one curl definition and silk wrap styling foam that dries fast with zero crunch.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"] },
+  { id: "cb-006", name: "Outre X-Pression Pre-Stretched Braiding Hair 3X (52 in - 1B)", category: "Braiding & Crochet Hair", price: 7.49, image: IMG.braid, description: "3-bundle value pack of tangle-free pre-feathered Kanekalon braiding fiber. Hot-water set ready.", sourcingStoreIds: ["sistar_lafayette", "dna_87th", "rose_79th"] },
+  { id: "cb-007", name: "Outre Melted Hairline HD Lace Front Wig - Martina (1B)", category: "Wigs & Human Hair", price: 46.99, image: IMG.wig, description: "Soft HD transparent 13x4 lace wig with pre-plucked hairline, baby hairs, and 400F heat-safe fibers.", sourcingStoreIds: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"] },
+  { id: "cb-008", name: "Bold Hold Extreme Creme Lace Wig Adhesive (1.3 oz)", category: "Wig Glue & Lace Care", price: 19.99, image: IMG.lace, description: "Water-based waterproof lace adhesive engineered for oily skin and humidity resistance.", sourcingStoreIds: ["dna_87th", "sistar_lafayette"] },
+  { id: "cb-009", name: "XL Double-Layered Reversible Satin Bonnet (Black/Gold)", category: "Bonnets, Tools & Essentials", price: 6.99, image: IMG.acc, description: "Wide-band non-slip jumbo satin bonnet sized for long box braids, faux locs, and silk presses.", sourcingStoreIds: ["dna_87th", "dna_halsted", "express_79th"] },
+];
+
+const TEMPLATES = [
+  { base: "Outre X-Pression Pre-Stretched 3X Braids", cat: "Braiding & Crochet Hair", price: 7.49, img: IMG.braid, stores: ["sistar_lafayette", "dna_87th", "rose_79th"], lens: ["42 in", "52 in"], cols: ["1 Jet Black", "2 Dark Brown", "4 Med Brown", "27 Honey Blonde", "30 Auburn", "33 Dark Auburn", "350 Copper", "613 Blonde", "T1B/27 Ombre", "T1B/30 Ombre", "T1B/Burgundy"] },
+  { base: "Sensationnel Ruwa Pre-Stretched 3X Braids", cat: "Braiding & Crochet Hair", price: 6.99, img: IMG.braid, stores: ["sistar_lafayette", "dna_halsted", "rose_79th"], lens: ["24 in", "30 in"], cols: ["1 Jet Black", "2 Dark Brown", "4 Med Brown", "27 Honey Blonde", "30 Auburn", "613 Blonde", "T1B/27", "T1B/30", "T1B/Bug"] },
+  { base: "Freetress Synthetic Crochet Braid", cat: "Braiding & Crochet Hair", price: 7.99, img: IMG.braid, stores: ["sistar_lafayette", "dna_87th", "beauty_trends_wentworth"], lens: ["18 in Deep Twist", "20 in Bohemian", "22 in Water Wave", "24 in Goddess"], cols: ["1", "1B", "2", "4", "27", "30", "T1B/27", "T1B/30"] },
+  { base: "Saga Brazilian 100% Remy Human Hair Bundle", cat: "Wigs & Human Hair", price: 69.99, img: IMG.wig, stores: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"], lens: ["14 in", "16 in", "18 in", "20 in", "22 in", "24 in", "26 in"], cols: ["Straight", "Body Wave", "Deep Wave", "Water Wave"] },
+  { base: "Style Factor Edge Booster Pomade (3.4 oz)", cat: "Edge Control & Gels", price: 7.49, img: IMG.edge, stores: ["dna_87th", "dna_halsted", "sistar_lafayette"], lens: ["3.4 oz Jar"], cols: ["Pineapple", "Strawberry", "Coconut", "Sweet Peach", "Aloe", "Watermelon", "Vanilla", "Mango"] },
+];
+
+const STAPLES = [
+  ["Eco Style Olive Oil Gel (16 oz)", "Edge Control const baseProducts = [
+      { id: 1, name: "X-Pression Pre-Stretched Braiding Hair 52\"", category: "Braiding Hair", storePrice: 6.99, desc: "Flame-retardant synthetic fiber, tangle-free, hot water settable.", img: "https://unsplash.com" },
+      { id: 2, name: "Ebin 24 Hour Edge Tamer Extra Mega Hold", category: "Edge Control & Gels", storePrice: 7.99, desc: "Extreme firm hold without flaking or white residue.", img: "https://unsplash.com" },
+      { id: 3, name: "Eco Style Olive Oil Styling Gel 32oz", category: "Edge Control & Gels", storePrice: 5.49, desc: "Alcohol-free maximum hold gel infused with 100% pure olive oil.", img: "https://unsplash.com" },
+      { id: 4, name: "Mielle Rosemary Mint Scalp & Hair Oil 2oz", category: "Hair Care & Oils", storePrice: 9.99, desc: "Biotin-infused nourishing oil for length retention and dry scalp.", img: "https://unsplash.com" },
+      { id: 5, name: "HD Transparent Lace Frontal Wig 13x4 Body Wave", category: "Wigs & Bundles", storePrice: 89.99, desc: "100% virgin human hair, pre-plucked hairline, 180% density.", img: "https://unsplash.com" },
+      { id: 6, name: "25mm 3D Mink Wispy Strip Lashes (5 Pack)", category: "Lashes & Cosmetics", storePrice: 8.99, desc: "Reusable lightweight cotton band dramatic volume lashes.", img: "https://unsplash.com" },
+      { id: 7, name: "Satin Bonnet Double-Layered Reversible XL", category: "Nails & Accessories", storePrice: 4.99, desc: "Wide elastic band protects braids, locs, and silk presses overnight.", img: "https://unsplash.com" },
+      { id: 8, name: "Got2b Glued Blasting Freeze Spray 12oz", category: "Wigs & Bundles", storePrice: 8.49, desc: "Wind-tunnel tested spiking and lace wig melt holding spray.", img: "https://unsplash.com" }
+    ];
+
+    const products = [];
+    const shades = ["1B Off Black", "1 Jet Black", "2 Dark Brown", "4 Medium Brown", "27 Honey Blonde", "30 Auburn", "Burgundy 99J"];
+    let skuCounter = 1;
+    while (products.length < 300) {
+      const template = baseProducts[(skuCounter - 1) % baseProducts.length];
+      const shade = shades[(skuCounter - 1) % shades.length];
+      products.push({
+        id: skuCounter,
+        name: `${template.name} - ${shade} (#${skuCounter})`,
+        category: template.category,
+        price: parseFloat(getCustomerPrice(template.storePrice + (skuCounter % 4))),
+        desc: template.desc,
+        img: template.img
+      });
+      skuCounter++;
+    }
+
+    let cart = [];
+
+    function renderProducts() {
+      const query = document.getElementById("search-input").value.toLowerCase();
+      const cat = document.getElementById("category-filter").value;
+      const grid = document.getElementById("product-grid");
+      const filtered = products.filter(p =>
+        (cat === "All" || p.category === cat) &&
+        (p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query))
+      );
+
+      grid.innerHTML = filtered.slice(0, 60).map(p => `
+        <div class="bg-white rounded-xl shadow-sm border p-3 flex flex-col justify-between">
+          <div>
+            <img src="${p.img}" alt="${p.name}" class="w-full h-36 object-cover rounded-lg mb-2" />
+            <span class="text-[10px] uppercase font-bold text-amber-600">${p.category}</span>
+            <h3 class="font-semibold text-sm leading-snug mt-1">${p.name}</h3>
+            <p class="text-xs text-gray-500 mt-1 line-clamp-2">${p.desc}</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="font-bold text-base">$${p.price.toFixed(2)}</span>
+            <button onclick="addToCart(${p.id})" class="bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-amber-500 hover:text-gray-900 font-semibold">
+              + Add
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      cart.push(item);
+      updateCartUI();
+    }
+function buildFull300Catalog() {
+  const list = [...CORE_PRODUCTS];
+  let n = list.length + 1;
+
+  for (const t of TEMPLATES) {
+    for (const len of t.lens) {
+      for (const col of t.cols) {
+        if (list.length >= 300) break;
+        const id = String(n).padStart(3, "0");
+        list.push({
+          id: `cb-${id}`,
+          name: `${t.base} (${len} - ${col})`,
+          category: t.cat,
+          price: t.price,
+          image: t.img,
+          description: `${t.base} in ${len}, shade ${col}. Sourced locally in Chicago with live video/photo replacement protection.`,
+          sourcingStoreIds: t.stores,
+        });
+        n++;
+      }
+    }
+  }
+
+  let i = 0;
+  while (list.length < 300) {
+    const [title, cat, price, img, stores] = STAPLES[i % STAPLES.length];
+    const batch = Math.floor(i / STAPLES.length) + 1;
+    const label = batch > 1 ? `${title} — Bundle #${batch}` : title;
+    const id = String(n).padStart(3, "0");
+    list.push({
+      id: `cb-${id}`,
+      name: label,
+      category: cat,
+      price: batch > 1 ? Number((price * batch * 0.95).toFixed(2)) : price,
+      image: img,
+      description: `${label}. Local Chicago beauty supply staple with driver live video/photo check.`,
+      sourcingStoreIds: stores,
+    });
+    n++;
+    i++;
+  }
+  return list;
+}
+
+export const STORE_CATALOG = buildFull300Catalog();
+
+export function getSourcingStoresForProduct(productId) {
+  const product = STORE_CATALOG.find((item) => item.id === productId);
+  if (!product) return STORES.slice(0, 2);
+  return STORES.filter((store) => product.sourcingStoreIds.includes(store.id));
+}
+
+const HISTORY_KEY = "cb_beauty_search_history";
+const CUSTOM_KEY = "cb_beauty_custom_items";
+const BEAUTY_TERMS = [
+  "hair", "wig", "lace", "braid", "edge", "gel", "oil", "shampoo", "conditioner",
+  "bonnet", "lash", "nail", "acrylic", "glue", "tint", "loc", "twist", "crochet",
+  "bundle", "closure", "frontal", "weave", "mousse", "spray", "comb", "brush",
+  "cap", "scarf", "durag", "clip", "relaxer", "dye", "color", "serum", "butter",
+  "cream", "mask", "leave-in", "moisturizer", "pomade", "wax", "rollers", "lip",
+  "gloss", "brow", "makeup", "skin", "soap", "cuticle", "monomer"
+];
+
+export function isBeautySupplyItem(q) {
+  const text = q.toLowerCase().trim();
+  return text.length > 0 && BEAUTY_TERMS.some((w) => text.includes(w));
+}
+
+export function getSearchHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; }
+}
+
+export function saveSearchTerm(term) {
+  const clean = term.trim();
+  if (!isBeautySupplyItem(clean)) return getSearchHistory();
+  const next = [clean, ...getSearchHistory().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function getCustomCatalogItems() {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []; } catch { return []; }
+}
+
+export function createCustomSourcedProduct(name, category, notes = "") {
+  if (!isBeautySupplyItem(name)) return null;
+  const current = getCustomCatalogItems();
+  const item = {
+    id: `cb-custom-${Date.now()}`,
+    name: `${name.trim()} (Custom Beauty Request)`,
+    category,
+    price: 14.99,
+    image: IMG.braid,
+    description: notes.trim() || "On-demand beauty supply request sourced locally in Chicago with live video/photo approval.",
+    sourcingStoreIds: ["dna_87th", "sistar_lafayette", "beauty_trends_wentworth"],
+  };
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify([item, ...current]));
+  return item;
+}
