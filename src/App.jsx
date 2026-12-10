@@ -109,7 +109,8 @@ function ProductPicture({ item, compact = false }) {
       {!compact && <text x="200" y="196" fontFamily="sans-serif" fontSize="11" fontWeight="bold" fill="#2D263B" textAnchor="middle">{item.id.toUpperCase()} • {cat.toUpperCase()}</text>}
     </svg>
   );
-}export default function App() {
+}
+export default function App() {
   const [page, setPage] = useState("home"); // "home" | "category" | "cart" | "tracker"
   const [activeCategory, setActiveCategory] = useState(CATEGORY_LIST[0]);
   const [currentPageNum, setCurrentPageNum] = useState(1);
@@ -261,7 +262,7 @@ function ProductPicture({ item, compact = false }) {
               {orderPlaced ? "Live Order" : "Shopper"}
             </button>
             <button onClick={() => setPage("cart")} style={{ padding: "9px 14px", borderRadius: 12, border: "none", background: "#7C83FD", color: "#FFFFFF", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
-              <span>🛒 Cart</span>
+              <span>Cart</span>
               <span style={{ background: "#B76E79", color: "#FFFFFF", borderRadius: 999, padding: "1px 7px", fontSize: 12 }}>{totalItems}</span>
             </button>
           </div>
@@ -357,9 +358,7 @@ function ProductPicture({ item, compact = false }) {
                   </div>
                 </div>
                 <div style={{ padding: "0 12px 12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <strong style={{ fontSize: 17, color: "#B76E79" }}>${item.price.toFixed(2)}</strong>
-```javascript
-      {page === "cart" && (
+             {page === "cart" && (
         <section style={{ background: "#FFFFFF", borderRadius: 16, padding: 18, border: "1px solid #EDE7FA" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, borderBottom: "1px solid #EDE7FA", paddingBottom: 10 }}>
             <h2 style={{ color: "#B76E79", fontSize: 19 }}>Your Shopping Cart ({totalItems} items)</h2>
@@ -385,7 +384,6 @@ function ProductPicture({ item, compact = false }) {
                 </div>
               ))}
 
-              {/* Address, Delivery Handoff & Gift Options */}
               <div style={{ marginTop: 14, padding: 14, background: "#F6F3FC", borderRadius: 12 }}>
                 <label style={{ display: "block", fontWeight: 700, fontSize: 13, marginBottom: 4 }}>Delivery Street Address:</label>
                 <input type="text" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid #D8CCF5", background: "#FFFFFF", marginBottom: 10 }} />
@@ -411,7 +409,6 @@ function ProductPicture({ item, compact = false }) {
                 )}
               </div>
 
-              {/* 12% Cosmetologist Discount & Shopper Tip */}
               <div style={{ marginTop: 12, padding: 14, background: "#F9ECEE", borderRadius: 12, border: "1px solid #B76E79" }}>
                 <label style={{ display: "block", fontWeight: 700, fontSize: 13, color: "#B76E79", marginBottom: 4 }}>Licensed Cosmetologist 12% Discount:</label>
                 <input type="text" value={cosmetologistLicense} onChange={(e) => setCosmetologistLicense(e.target.value)} placeholder="Enter License # (min 5 chars) for 12% off..." style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid #B76E79", background: "#FFFFFF", marginBottom: 10 }} />
@@ -427,7 +424,6 @@ function ProductPicture({ item, compact = false }) {
                 </div>
               </div>
 
-              {/* Contact Info for Live Calls, Digital Email Receipt & POS Wallet */}
               <div style={{ marginTop: 12 }}>
                 <input type="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Your Mobile # (for Two-Way Shopper Calls & Video)..." style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid #D8CCF5", marginBottom: 8 }} />
                 <input type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="Your Email Address (for Digital Receipt)..." style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid #D8CCF5", marginBottom: 8 }} />
@@ -445,7 +441,6 @@ function ProductPicture({ item, compact = false }) {
                 <input type="text" value={paymentSenderInfo} onChange={(e) => setPaymentSenderInfo(e.target.value)} placeholder={activeWallet?.prompt} style={{ width: "100%", padding: 10, borderRadius: 8, border: "1px solid #D8CCF5" }} />
               </div>
 
-              {/* Strict Refund & No-Chargeback Policy Agreement */}
               <div style={{ marginTop: 12, padding: 12, background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 10, fontSize: 12, color: "#991B1B" }}>
                 <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer" }}>
                   <input type="checkbox" checked={agreedNoRefundPolicy} onChange={(e) => setAgreedNoRefundPolicy(e.target.checked)} style={{ marginTop: 3 }} />
@@ -464,12 +459,19 @@ function ProductPicture({ item, compact = false }) {
               <button
                 disabled={!customerPhone.trim() || !customerEmail.trim() || !agreedNoRefundPolicy}
                 onClick={handlePlaceOrder}
-```javascript
+                style={{ width: "100%", marginTop: 12, padding: 14, borderRadius: 12, border: "none", background: customerPhone.trim() && customerEmail.trim() && agreedNoRefundPolicy ? "#B76E79" : "#D8CCF5", color: "#FFFFFF", fontSize: 15, fontWeight: 700 }}
+              >
+                {orderPlaced ? "Update Live Order & Return to Tracker" : `Pay $${grandTotal.toFixed(2)} & Dispatch Shopper`}
+              </button>
+            </>
+          )}
+        </section>
+      )}
+           <strong style={{ fontSize: 17, color: "#B76E79" }}>${item.price.toFixed(2)}</strong>
       {page === "tracker" && (
         <section style={{ background: "#FFFFFF", borderRadius: 16, padding: 18, border: "1px solid #EDE7FA" }}>
           {orderPlaced && <ThankYouKissBanner orderId={orderId} />}
 
-          {/* Live 6-Stage Order Status Notifications */}
           <div style={{ background: "#F6F3FC", borderRadius: 14, padding: 14, marginBottom: 14, border: "1px solid #D8CCF5" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: "#5A62E0" }}>LIVE STATUS NOTIFICATION</span>
@@ -482,7 +484,6 @@ function ProductPicture({ item, compact = false }) {
                 </div>
               ))}
             </div>
-            {/* Shopper Stage Control Simulator */}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               <button type="button" onClick={() => setStageIndex((s) => Math.min(ORDER_STAGES.length - 1, s + 1))} style={{ padding: "7px 12px", borderRadius: 8, border: "none", background: "#B76E79", color: "#FFFFFF", fontSize: 12, fontWeight: 700 }}>
                 Shopper: Advance to Next Stage →
@@ -497,22 +498,20 @@ function ProductPicture({ item, compact = false }) {
             </div>
           </div>
 
-          {/* Two-Way Calling (Customer <-> Shopper) & Digital Email Receipt */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
             <a href={`tel:${SHOPPER_PHONE}`} style={{ flex: 1, minWidth: 140, textAlign: "center", padding: "10px 12px", borderRadius: 10, background: "#7C83FD", color: "#FFFFFF", textDecoration: "none", fontSize: 13, fontWeight: 700 }}>
-              📞 Customer Call Shopper
+              Customer Call Shopper
             </a>
             {customerPhone.trim() && (
               <a href={`tel:${customerPhone}`} style={{ flex: 1, minWidth: 140, textAlign: "center", padding: "10px 12px", borderRadius: 10, background: "#5A62E0", color: "#FFFFFF", textDecoration: "none", fontSize: 13, fontWeight: 700 }}>
-                📞 Shopper Call Customer
+                Shopper Call Customer
               </a>
             )}
             <a href={receiptMailto} style={{ flex: 1, minWidth: 160, textAlign: "center", padding: "10px 12px", borderRadius: 10, background: "#F9ECEE", color: "#B76E79", border: "1px solid #B76E79", textDecoration: "none", fontSize: 13, fontWeight: 700 }}>
-              ✉️ Send Digital Email Receipt
+              Send Digital Email Receipt
             </a>
           </div>
 
-          {/* Drop-Off Confirmation Photo (For Designated Area Deliveries) */}
           <div style={{ padding: 12, background: "#F9ECEE", borderRadius: 12, marginBottom: 14, border: "1px solid #B76E79" }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: "#2D263B", marginBottom: 4 }}>
               Handoff Method: {handoffMethod === "hand_direct" ? "Hand Directly to Customer" : `Leave at Designated Area (${dropoffSpotNote || "Front Door"})`}
@@ -520,15 +519,14 @@ function ProductPicture({ item, compact = false }) {
             {handoffMethod === "designated_area" && (
               <div style={{ marginTop: 6 }}>
                 <label style={{ display: "inline-block", padding: "7px 12px", borderRadius: 8, background: "#B76E79", color: "#FFFFFF", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
-                  📸 Shopper: Upload Drop-Off Photo Confirmation
-                  <input type="file" accept="image/*" capture="environment" onChange={(e) => e.target.files?.[0] && setDropoffPhoto(URL.createObjectURL(e.target.files[0]))} style={{ display: "none" }} />
+                  Shopper: Upload Drop-Off Photo Confirmation
+                  <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) setDropoffPhoto(URL.createObjectURL(f)); }} style={{ display: "none" }} />
                 </label>
                 {dropoffPhoto && <img src={dropoffPhoto} alt="Drop-off confirmation" style={{ display: "block", width: 140, height: 140, objectFit: "cover", borderRadius: 10, marginTop: 8, border: "2px solid #7C83FD" }} />}
               </div>
             )}
           </div>
 
-          {/* Live Customer-Shopper Chat Box */}
           <h3 style={{ fontSize: 15, color: "#5A62E0", marginBottom: 6 }}>Live Shopping &amp; Replacement Chat</h3>
           <div style={{ background: "#F6F3FC", borderRadius: 12, padding: 12, maxHeight: 200, overflowY: "auto", marginBottom: 8, border: "1px solid #D8CCF5" }}>
             {chatMessages.map((msg, idx) => (
@@ -548,4 +546,4 @@ function ProductPicture({ item, compact = false }) {
       )}
     </div>
   );
-          }
+}
