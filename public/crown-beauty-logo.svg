@@ -11,24 +11,19 @@
     </linearGradient>
   </defs>
 
-  <!-- Soft Pastel Lavender Background -->
   <rect width="500" height="500" rx="90" fill="#F6F3FC" />
   <circle cx="250" cy="215" r="145" fill="#EDE7FA" />
 
-  <!-- Flowing Hair Wave Accents -->
   <path d="M125 255 Q185 285 250 255 T375 255" fill="none" stroke="url(#periwinkleGrad)" stroke-width="6" stroke-linecap="round" />
   <path d="M145 272 Q198 296 250 272 T355 272" fill="none" stroke="url(#roseGold)" stroke-width="4" stroke-linecap="round" opacity="0.8" />
 
-  <!-- Royal Rose Gold Crown -->
   <path d="M145 235 L165 140 L215 185 L250 115 L285 185 L335 140 L355 235 Z" fill="url(#roseGold)" stroke="#5A62E0" stroke-width="3" stroke-linejoin="round" />
   <rect x="150" y="242" width="200" height="12" rx="6" fill="url(#periwinkleGrad)" />
 
-  <!-- Crown Jewel Accents -->
   <circle cx="165" cy="132" r="7" fill="#7C83FD" />
   <circle cx="250" cy="106" r="9" fill="#7C83FD" />
   <circle cx="335" cy="132" r="7" fill="#7C83FD" />
 
-  <!-- Boutique Brand Typography -->
   <text x="250" y="345" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#B76E79" text-anchor="middle" letter-spacing="2">CROWN BEAUTY</text>
   <text x="250" y="378" font-family="sans-serif" font-size="14" font-weight="600" fill="#5A62E0" text-anchor="middle" letter-spacing="4">ON-DEMAND BEAUTY SUPPLY</text>
 </svg>
