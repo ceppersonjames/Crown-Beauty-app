@@ -1,6 +1,7 @@
 export const PAYMENT_CONFIG = {
   currency: "USD",
   monthlyMembershipFee: 9.99,
+  cosmetologistDiscountRate: 0.12,
   smallOrderThreshold: 10.0,
   smallOrderIndependentFee: 3.99,
   standardServiceFee: 2.49,
@@ -9,14 +10,14 @@ export const PAYMENT_CONFIG = {
   freeDeliveryThreshold: 35.0,
   memberFreeDeliveryThreshold: 15.0,
   posMethods: [
-    { id: "cashapp", name: "Cash App", handle: "$CrownBeautyChi", note: "Include Order # in note" },
-    { id: "zelle", name: "Zelle", handle: "pay@crownbeauty.app", note: "Instant bank transfer" },
-    { id: "venmo", name: "Venmo", handle: "@CrownBeautyChi", note: "Mobile wallet checkout" },
-    { id: "paypal", name: "PayPal", handle: "paypal.me/CrownBeautyChi", note: "Fast wallet checkout" },
+    { id: "cashapp", name: "Cash App", handle: "$CrownBeautyChi", prompt: "Enter your $Cashtag or confirmation note" },
+    { id: "zelle", name: "Zelle", handle: "pay@crownbeauty.app", prompt: "Enter sender name or phone/email used on Zelle" },
+    { id: "venmo", name: "Venmo", handle: "@CrownBeautyChi", prompt: "Enter your @Venmo username" },
+    { id: "paypal", name: "PayPal", handle: "paypal.me/CrownBeautyChi", prompt: "Enter your PayPal email or handle" },
   ],
   replacementOptions: [
     { id: "live_video", label: "Live Video Chat Approval (FaceTime / WhatsApp)", default: true },
-    { id: "live_photo", label: "Send Live Photo via Text/SMS Before Checkout", default: false },
+    { id: "live_photo", label: "Send Live Photo in Chat Before Checkout", default: false },
     { id: "similar_sub", label: "Allow Similar Brand/Shade of Equal Value", default: false },
     { id: "refund", label: "Refund Item if Out of Stock", default: false },
   ],
@@ -48,18 +49,18 @@ export function getClosestStores(userLat, userLng, limit = 3) {
     .slice(0, limit);
 }
 
-function makeBadgeArt(label, bgHex, accentHex) {
-  const svg = `<svg xmlns="http://w3.org" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="${bgHex}"/><circle cx="200" cy="105" r="54" fill="${accentHex}" opacity="0.22"/><text x="200" y="112" font-family="sans-serif" font-size="18" font-weight="bold" fill="#2D263B" text-anchor="middle">${label}</text><text x="200" y="195" font-family="sans-serif" font-size="12" fill="#B76E79" text-anchor="middle">CROWN BEAUTY VERIFIED</text></svg>`;
+function buildProductIllustration(title, subtitle, bg, shapeSvg) {
+  const svg = `<svg xmlns="http://w3.org" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="${bg}"/>${shapeSvg}<text x="200" y="192" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2D263B" text-anchor="middle">${title}</text><text x="200" y="214" font-family="sans-serif" font-size="11" fill="#B76E79" text-anchor="middle">${subtitle}</text></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 export const CATEGORY_ART = {
-  "Edge Control & Gels": makeBadgeArt("EDGE CONTROL & GELS", "#EDE7FA", "#7C83FD"),
-  "Braiding & Crochet Hair": makeBadgeArt("BRAIDING & CROCHET", "#F9ECEE", "#B76E79"),
-  "Wigs & Human Hair": makeBadgeArt("WIGS & BUNDLES", "#EAE8FF", "#5A62E0"),
-  "Hair Care & Oils": makeBadgeArt("HAIR CARE & OILS", "#F3E8FF", "#9333EA"),
-  "Wig Glue & Lace Care": makeBadgeArt("LACE GLUE & TINTS", "#FCE7F3", "#B76E79"),
-  "Bonnets, Tools & Essentials": makeBadgeArt("BONNETS & TOOLS", "#EEF2FF", "#7C83FD"),
+  "Edge Control & Gels": buildProductIllustration("EDGE CONTROL & STYLING GEL", "24-Hr Sleek Hold • No Flake", "#EDE7FA", `<rect x="155" y="55" width="90" height="22" rx="6" fill="#B76E79"/><rect x="150" y="77" width="100" height="72" rx="14" fill="#7C83FD"/><circle cx="200" cy="113" r="20" fill="#FFFFFF" opacity="0.85"/>`),
+  "Braiding & Crochet Hair": buildProductIllustration("PRE-STRETCHED BRAID & CROCHET", "Tangle-Free • Hot-Water Set", "#F9ECEE", `<path d="M175 45 C160 85, 190 115, 175 155 M200 45 C185 85, 215 115, 200 155 M225 45 C210 85, 240 115, 225 155" stroke="#2D263B" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="165" y="65" width="70" height="16" rx="4" fill="#B76E79"/>`),
+  "Wigs & Human Hair": buildProductIllustration("HD LACE WIGS & REMY BUNDLES", "Pre-Plucked • 100% Heat Safe", "#EAE8FF", `<path d="M145 145 C145 65, 255 65, 255 145" stroke="#2D263B" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M165 92 Q200 72 235 92" stroke="#B76E79" stroke-width="4" stroke-dasharray="5,4" fill="none"/>`),
+  "Hair Care & Oils": buildProductIllustration("SCALP OILS, SHAMPOO & MASQUES", "Biotin • Chebe • Moisture Rich", "#F3E8FF", `<rect x="186" y="42" width="28" height="24" rx="5" fill="#B76E79"/><rect x="172" y="66" width="56" height="88" rx="14" fill="#7C83FD"/><path d="M200 88 C212 104, 212 122, 200 128 C188 122, 188 104, 200 88 Z" fill="#FFFFFF"/>`),
+  "Wig Glue & Lace Care": buildProductIllustration("LACE ADHESIVE, TINT & MELT", "Waterproof • Invisible Hold", "#FCE7F3", `<polygon points="182,50 218,50 212,72 188,72" fill="#B76E79"/><rect x="176" y="72" width="48" height="82" rx="8" fill="#5A62E0"/><rect x="184" y="92" width="32" height="36" rx="4" fill="#FFFFFF" opacity="0.9"/>`),
+  "Bonnets, Tools & Essentials": buildProductIllustration("SATIN BONNETS, LASHES & NAILS", "Stylist & Overnight Must-Haves", "#EEF2FF", `<ellipse cx="200" cy="96" rx="55" ry="42" fill="#7C83FD"/><rect x="148" y="122" width="104" height="16" rx="8" fill="#B76E79"/>`),
 };
 const BASE_ITEMS = [
   { name: "Diamond Edges Black Panther Strong Edge Control (4 oz)", category: "Edge Control & Gels", price: 9.99, description: "24-hour extreme hold vegan edge pomade with Biotin. Non-flaking sleek finish." },
@@ -94,9 +95,8 @@ function buildCategorical300() {
     const base = BASE_ITEMS[(count - 1) % BASE_ITEMS.length];
     const shade = SHADES[Math.floor((count - 1) / BASE_ITEMS.length) % SHADES.length];
     const fullName = count <= BASE_ITEMS.length ? base.name : `${base.name} — ${shade}`;
-    const id = `cb-${String(count).padStart(3, "0")}`;
     items.push({
-      id,
+      id: `cb-${String(count).padStart(3, "0")}`,
       name: fullName,
       category: base.category,
       price: base.price,
